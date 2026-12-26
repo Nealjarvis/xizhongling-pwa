@@ -28,6 +28,13 @@ jobs:
           mkdir -p site
           unzip -q xzl-pwa-site.zip -d site
           test -f site/index.html
+      - name: Attach online audio
+        run: |
+          if [ -d audio ]; then
+            mkdir -p site/audio
+            cp -R audio/. site/audio/
+          fi
+          ls -la site/audio || true
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
