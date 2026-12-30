@@ -1,0 +1,59 @@
+{
+  "id": "./",
+  "name": "隙中灵",
+  "short_name": "隙中灵",
+  "description": "北宋浙东悬疑小说《隙中灵》在线阅读",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#231f1a",
+  "theme_color": "#231f1a",
+  "categories": [
+    "books",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "第一章　雨夜惊报",
+      "short_name": "第一章",
+      "url": "./#ch1"
+    },
+    {
+      "name": "最新一章　一碗汤饼",
+      "short_name": "最新章",
+      "url": "./#ch5"
+    }
+  ]
+}

@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隙中灵 · 小说 1.12.31.01</title>
+<meta name="flypod" content="none">
+<meta name="theme-color" content="#f3edde">
+<meta name="description" content="北宋浙东悬疑小说《隙中灵》在线阅读">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192-v3.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-v3.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="隙中灵">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<style>
+:root{
+  --paper:#f3edde; --paper2:#ece4d1; --ink:#2b2620; --sub:#6b6152; --faint:#8d8271;
+  --line:#d8cbb0; --bronze:#8a6d3b; --cinnabar:#9e3b32; --jade:#5e8a7a; --card:#fbf7ec;
+  --body-size:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Serif SC","Songti SC","STSong",serif;line-height:2.0}
+:focus:not(:focus-visible){outline:none}
+
+/* ===== 左右布局 ===== */
+.layout{display:flex;min-height:100vh}
+.content{flex:1;min-width:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+
+/* ===== 左侧目录（可收纳） ===== */
+.sidebar{
+  width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--paper2);border-right:1px solid var(--line);padding:24px 0;
+  transition:width .25s ease,flex-basis .25s ease,transform .25s ease;
+}
+.side-head{display:flex;align-items:center;gap:12px;padding:0 24px 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.side-head .seal{display:inline-flex;width:40px;height:40px;flex:0 0 40px;align-items:center;justify-content:center;border:1px solid var(--bronze);color:var(--bronze);border-radius:8px;font-size:20px;line-height:1.6;letter-spacing:1px}
+.side-title{font-size:20px;line-height:1.6;font-weight:900;letter-spacing:4px}
+.side-sub{font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:2px;margin-top:4px}
+.side-toggle{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1;letter-spacing:1px}
+.side-toggle:hover{border-color:var(--bronze);color:var(--bronze)}
+
+.side-nav{padding:0 12px}
+.side-vol{font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:2px;padding:12px 12px 8px}
+.side-nav a{display:block;color:var(--sub);text-decoration:none;letter-spacing:1px;font-size:14px;line-height:1.6;padding:8px 12px;border-radius:8px;border-left:2px solid transparent}
+.side-nav a .a-t{display:block;line-height:1.6}
+.side-nav a .a-s{display:block;font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:1px;margin-top:4px}
+.side-case{margin:16px 12px 4px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;letter-spacing:2px;color:var(--bronze)}
+.side-nav.chapters-collapsed .side-case{display:none}
+.side-nav a:hover{background:rgba(138,109,59,.08);color:var(--ink)}
+.side-nav a.cur{color:var(--bronze);font-weight:600;border-left-color:var(--bronze);background:rgba(138,109,59,.08)}
+.side-nav a.cur .a-s{color:var(--bronze)}
+.side-nav a.todo{color:var(--faint)}
+.side-vol{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.6}
+.vol-tog{background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-family:inherit;font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:1px;cursor:pointer;transition:border-color .2s,color .2s}
+.vol-tog:hover{border-color:var(--bronze);color:var(--text)}
+.side-nav.chapters-collapsed a{display:none}
+.side-nav.chapters-collapsed .vol-tog{color:var(--bronze);border-color:var(--bronze)}
+
+/* 移动端顶部目录（桌面隐藏，由侧边栏承担） */
+.mobile-toc{display:none}
+
+/* 折叠态（桌面） */
+body.nav-collapsed .sidebar{width:0;flex-basis:0;border-right:none;overflow:hidden;padding:0}
+body.nav-collapsed .sidebar .side-head,body.nav-collapsed .sidebar .side-nav{opacity:0}
+
+/* 悬浮展开按钮 */
+.fab{position:fixed;left:16px;top:16px;z-index:70;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--bronze);font-size:18px;line-height:1.6;letter-spacing:1px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none}
+body.nav-collapsed .fab{display:block}
+body.nav-open .fab{display:block}
+
+/* ===== 字号缩放控件 ===== */
+.font-ctl{position:fixed;right:16px;bottom:112px;z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.font-ctl button{width:36px;height:32px;border:1px solid var(--line);background:var(--card);border-radius:8px;color:var(--bronze);cursor:pointer;font-size:16px;line-height:1;letter-spacing:1px}
+.font-ctl button:hover{border-color:var(--bronze)}
+.font-ctl .lbl{font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:1px;cursor:pointer;padding:4px 0}
+
+/* ===== 顶部书头 ===== */
+header.book{background:linear-gradient(160deg,#2a2320,#171412);color:#e9dfc6;padding:56px 0 40px;border-bottom:1px solid var(--line)}
+header.book .seal{display:inline-block;width:48px;height:48px;line-height:48px;text-align:center;border:1px solid var(--bronze);color:var(--bronze);border-radius:8px;font-size:24px;letter-spacing:1px;margin-bottom:16px}
+header.book h1{font-size:48px;line-height:1.6;letter-spacing:12px;font-weight:900}
+header.book .sub{margin-top:8px;color:var(--faint);font-size:14px;line-height:1.6;letter-spacing:3px}
+header.book .meta{margin-top:16px;display:flex;gap:24px;flex-wrap:wrap;font-size:13px;line-height:1.6;letter-spacing:1px;color:var(--sub)}
+header.book .meta b{color:var(--bronze)}
+
+/* 卷标 */
+.vol-tag{margin:40px 0 8px;display:flex;align-items:center;gap:16px;color:var(--faint);font-size:13px;line-height:1.6;letter-spacing:3px}
+.vol-tag::before,.vol-tag::after{content:"";height:1px;background:var(--line);flex:1}
+.case-open{text-align:center;padding:40px 0 32px;border-bottom:1px solid var(--line)}
+.case-open .case-no{font-size:13px;letter-spacing:8px;color:var(--cinnabar);line-height:1.6}
+.case-open .case-title{font-size:clamp(24px,5vw,30px);letter-spacing:clamp(6px,2vw,12px);font-weight:700;margin-top:12px;line-height:1.6}
+
+article.chapter{padding:32px 0 8px}
+.ch-head{text-align:center;margin:16px 0 32px;line-height:1.6}
+.ch-head .chn{font-size:13px;line-height:1.6;color:var(--faint);letter-spacing:3px}
+.ch-head h2{font-size:24px;line-height:1.6;letter-spacing:6px;margin-top:12px;font-weight:700}
+.ch-head .csub{margin-top:8px;font-size:13px;line-height:1.6;letter-spacing:1px;color:var(--sub)}
+
+article.chapter p{font-size:var(--body-size);line-height:2.0;letter-spacing:1px;text-indent:2em;margin:0 0 20px;text-align:justify}
+article.chapter p.dialog{text-indent:2em}
+.lead{color:var(--sub)}
+.divider{text-align:center;color:var(--bronze);font-size:16px;line-height:1.6;letter-spacing:4px;margin:24px 0}
+
+/* 伏笔 / 设定注 */
+.note{background:var(--card);border:1px dashed var(--jade);border-left:3px solid var(--jade);border-radius:8px;padding:16px 24px;margin:24px 0;font-size:14px;line-height:2.0;letter-spacing:1px;color:var(--sub)}
+.note h4{color:var(--jade);font-size:16px;line-height:1.6;letter-spacing:1px;margin-bottom:8px}
+.note ul{padding-left:20px}
+.note li{margin:4px 0}
+
+/* 后续章节占位 */
+.upcoming{margin:32px 0;border:1px solid var(--line);border-radius:8px;background:var(--paper2);padding:20px 24px}
+.upcoming h3{font-size:16px;line-height:1.6;color:var(--bronze);letter-spacing:2px;margin-bottom:12px}
+.upcoming ol{padding-left:20px;color:var(--sub);font-size:14px;line-height:2.0;letter-spacing:1px}
+.upcoming li{margin:4px 0}
+.upcoming li.todo{color:var(--faint)}
+
+footer{padding:32px 0;text-align:center;color:var(--faint);font-size:12px;line-height:1.6;letter-spacing:2px;border-top:1px solid var(--line);margin-top:32px}
+
+/* ===== 移动端：抽屉式目录 ===== */
+@media(max-width:820px){
+  :root{--body-size:18px}
+  .verline{line-height:1.6;overflow-wrap:anywhere}
+  .sidebar{position:fixed;left:0;top:0;z-index:60;transform:translateX(-100%);box-shadow:2px 0 16px rgba(0,0,0,.18)}
+  body.nav-open .sidebar{transform:translateX(0)}
+  body.nav-collapsed .sidebar{width:250px;flex-basis:250px}
+  .fab{display:none}
+  .mobile-toc{display:block;margin:16px 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper2);padding:8px 12px}
+  .mtoc-title{font-size:12px;line-height:1.6;color:var(--faint);letter-spacing:2px;padding:4px 8px 8px}
+  .mobile-toc .mtoc-case{font-size:12px;line-height:1.6;letter-spacing:2px;color:var(--bronze);padding:12px 8px 4px;border-bottom:1px dashed var(--line)}
+  .mobile-toc a{display:block;color:var(--sub);text-decoration:none;font-size:16px;line-height:1.6;letter-spacing:1px;padding:12px 8px;border-bottom:1px dashed var(--line)}
+  .mobile-toc a:last-child{border-bottom:none}
+  .mobile-toc a.cur{color:var(--bronze);font-weight:600}
+  header.book h1{font-size:32px;letter-spacing:8px}
+  article.chapter p{margin-bottom:16px}
+  .font-ctl{display:flex;right:12px;bottom:84px;gap:6px;padding:6px}
+  .font-ctl button{width:34px;height:30px;font-size:15px}
+  .font-ctl .lbl{font-size:11px;padding:2px 0}
+}
+</style>
+<style>
+.verline{margin-top:12px;font-size:12px;line-height:1.6;letter-spacing:1.5px;color:var(--faint)}
+</style>
+<style>
+/* 夜读（深） */
+html.night{--paper:#171A1E;--paper2:#1D2126;--ink:#E6DDC9;--sub:#9A9384;--faint:#6F6A5E;--line:#2E333C;--bronze:#A98C5F;--cinnabar:#C0493F;--jade:#5E8A7A;--card:#20232A}
+html.night header.book{background:linear-gradient(160deg,#20232A,#14161A);color:#E6DDC9}
+html.night .font-ctl button{background:#242830}
+html.night .side-nav a:hover{background:rgba(169,140,95,.10)}
+html.night .side-nav a.cur{background:rgba(169,140,95,.13)}
+html.night .mobile-toc a{border-bottom-color:#2E333C}
+
+/* ===== 纸／夜双色（手动切换，记于本机） ===== */
+.theme-ctl{position:fixed;right:16px;bottom:24px;z-index:80;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--bronze);font-family:inherit;font-size:16px;letter-spacing:2px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;line-height:1;padding:0;transition:border-color .2s,color .2s}
+.theme-ctl:hover{border-color:var(--bronze);color:var(--bronze)}
+.theme-ctl:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+html{transition:background-color .28s ease,color .28s ease}
+@media(max-width:820px){.theme-ctl{width:40px;height:40px;font-size:16px;right:12px;bottom:16px}}
+</style>
+<script>try{var t=localStorage.getItem('xzl-theme')||'paper';if(t==='light')t='paper';if(t==='dark')t='night';var m={paper:'theme-paper',sepia:'theme-sepia',green:'theme-green',night:'night'};if(m[t])document.documentElement.classList.add(m[t]);}catch(e){document.documentElement.classList.add('theme-paper');}</script>
+
+<style id="xzl-wide">
+/* ===== 宽屏适配 + 字体归九档 · 1.12.11.05 · 只动样式，不动正文 ===== */
+@media(min-width:1280px){
+  .wrap{max-width:860px}
+}
+@media(min-width:1440px){
+  .sidebar{width:268px;flex-basis:268px}
+  .wrap{max-width:980px;padding:0 28px}
+  header.book{padding:64px 0 48px}
+}
+@media(min-width:1680px){
+  :root{--body-size:24px}
+  .sidebar{width:280px;flex-basis:280px}
+  .wrap{max-width:1120px}
+}
+@media(min-width:1920px){
+  .wrap{max-width:1200px}
+}
+@media(min-width:2560px){
+  .wrap{max-width:1320px}
+}
+</style>
+
+
+<style id="xzl-reader-dock">
+/* ===== 2026-12-26 · 底部阅读标签栏 + 多背景 ===== */
+html.theme-sepia{--paper:#EADFC8;--paper2:#E1D2B5;--ink:#2C2318;--sub:#66533C;--faint:#89765D;--line:#CDBB98;--bronze:#8B6533;--cinnabar:#9A3D30;--jade:#5C7F70;--card:#F3EAD8}
+html.theme-green{--paper:#DCE8D5;--paper2:#D2E0C9;--ink:#1F2B22;--sub:#4E6053;--faint:#748478;--line:#B5C7AB;--bronze:#6E7F46;--cinnabar:#9B4535;--jade:#4F7E6A;--card:#E6EFE0}
+html.theme-sepia header.book{background:linear-gradient(160deg,#3A2D1E,#241B11);color:#F0E3CB}
+html.theme-green header.book{background:linear-gradient(160deg,#26352B,#152018);color:#E7F0E3}
+
+/* 旧控件收进底部标签栏 */
+.font-ctl,.theme-ctl,.mobile-toc{display:none!important}
+@media(max-width:820px){.fab{display:none!important}}
+
+.reader-dock{position:fixed;left:0;right:0;bottom:0;z-index:120;padding:0;pointer-events:none;transform:translateY(115%);opacity:0;visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,visibility .24s}
+.reader-dock.show{transform:translateY(0);opacity:1;visibility:visible}
+.reader-dock-inner{width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.dock-panel{pointer-events:auto;width:calc(100% - 24px);max-width:560px;margin:0 auto;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:16px 16px 14px;color:var(--ink);display:none}
+.dock-panel.show{display:block;animation:dockPaneIn .18s ease-out}
+@keyframes dockPaneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dock-pane{display:none}.dock-pane.active{display:block}
+.pane-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.pane-title{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:2px}
+.pane-hint{font-size:12px;color:var(--faint);letter-spacing:1px}
+.fs-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fs-opt{border:1px solid var(--line);background:var(--paper2);border-radius:12px;padding:10px 4px 8px;font:inherit;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:76px}
+.fs-opt .a{font-weight:700;line-height:1.1;letter-spacing:0}
+.fs-opt[data-fs="0"] .a{font-size:18px}.fs-opt[data-fs="1"] .a{font-size:22px}.fs-opt[data-fs="2"] .a{font-size:26px}
+.fs-opt .t{font-size:12px;letter-spacing:1px}
+.fs-opt.active{border-color:var(--bronze);color:var(--bronze);background:rgba(138,109,59,.08);box-shadow:inset 0 0 0 1px var(--bronze)}
+.theme-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.theme-swatch{border:1px solid var(--line);background:var(--paper2);border-radius:12px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;letter-spacing:1px}
+.theme-dot{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.theme-swatch[data-theme="paper"] .theme-dot{background:#F3EDDE}
+.theme-swatch[data-theme="sepia"] .theme-dot{background:#EADFC8}
+.theme-swatch[data-theme="green"] .theme-dot{background:#DCE8D5}
+.theme-swatch[data-theme="night"] .theme-dot{background:#171A1E}
+.theme-swatch.active{border-color:var(--bronze);color:var(--bronze);box-shadow:inset 0 0 0 1px var(--bronze)}
+.dock-toc-list{max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dock-toc-case{font-size:12px;letter-spacing:2px;color:var(--bronze);padding:0 4px 8px;border-bottom:1px dashed var(--line)}
+.dock-toc-list a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--sub);font-size:16px;letter-spacing:1px;padding:12px 4px;border-bottom:1px dashed var(--line)}
+.dock-toc-list a:last-child{border-bottom:none}
+.dock-toc-list a.cur{color:var(--bronze);font-weight:600}
+.dock-toc-list a::after{content:"›";font-size:18px;opacity:.45}
+.dock-bar{pointer-events:auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;width:100%;background:var(--paper);border:none;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(16px,calc((100vw - 640px) / 2));padding-right:max(16px,calc((100vw - 640px) / 2))}
+.dock-tab{appearance:none;-webkit-appearance:none;border:none;background:transparent;border-radius:0;padding:10px 8px 9px;margin:0;font:inherit;color:var(--ink);opacity:.76;display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:56px;transition:color .15s ease,opacity .15s ease}
+.dock-tab svg{width:28px;height:28px;display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+.dock-tab:hover{opacity:1}
+.dock-tab.active,.dock-tab.reading{color:var(--bronze);opacity:1}
+.dock-tab:focus-visible{outline:2px solid var(--bronze);outline-offset:-3px}
+.dock-tab[data-pane="read"] svg{width:27px;height:27px;stroke-width:1.6}
+/* 朗读播放器：纸色卡片、棕金主控；朱砂只留案名点缀；全部图标统一为约 1.8px 线宽 */
+.dock-pane[data-pane="read"]{padding:0 0 2px}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 0}
+.player-heading{min-width:0;flex:1;text-align:left}
+.player-chapter{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:1.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-status{margin-top:2px;font-size:11px;line-height:1.4;letter-spacing:.8px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-speed{appearance:none;-webkit-appearance:none;flex:none;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--paper2);color:var(--sub);font:inherit;font-size:11.5px;line-height:1;letter-spacing:.2px;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease}
+.player-progress{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:10px;padding:10px 4px 0}
+.player-progress[hidden]{display:none}
+.player-skip{appearance:none;-webkit-appearance:none;width:40px;height:40px;border:0;background:transparent;padding:0;margin:0;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;transition:opacity .15s ease,color .15s ease}
+.player-skip svg{width:28px;height:28px;display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.player-skip text{fill:currentColor;stroke:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:7.6px;font-weight:600;letter-spacing:-.2px}
+.player-skip:disabled{opacity:.32;cursor:default}
+.player-track{min-width:0;padding-top:4px}
+.player-track input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;display:block}
+.player-track input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,var(--bronze) 0,var(--bronze) var(--pct,0%),color-mix(in srgb,var(--bronze) 30%,transparent) var(--pct,0%),color-mix(in srgb,var(--bronze) 30%,transparent) 100%)}
+.player-track input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--bronze);border:2px solid var(--paper);box-shadow:0 0 0 1px color-mix(in srgb,var(--bronze) 35%,transparent)}
+.player-track input[type="range"]::-moz-range-track{height:3px;border-radius:3px;background:color-mix(in srgb,var(--bronze) 30%,transparent)}
+.player-track input[type="range"]::-moz-range-progress{height:3px;border-radius:3px;background:var(--bronze)}
+.player-track input[type="range"]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--paper);border-radius:50%;background:var(--bronze);box-shadow:0 0 0 1px color-mix(in srgb,var(--bronze) 35%,transparent)}
+.player-track input[type="range"]:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;border-radius:10px}
+.player-times{display:flex;justify-content:space-between;align-items:center;margin-top:1px;font-size:11px;line-height:1.4;letter-spacing:.4px;color:var(--faint);font-variant-numeric:tabular-nums}
+.player-controls{display:flex;align-items:center;justify-content:center;padding:12px 4px 2px}
+.player-transport{display:flex;align-items:center;justify-content:center;gap:20px}
+.player-nav{appearance:none;-webkit-appearance:none;width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background-color .15s ease,color .15s ease,opacity .15s ease,transform .12s ease}
+.player-nav svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.66;stroke-linecap:round;stroke-linejoin:round}
+.player-nav:disabled{opacity:.28;cursor:default}
+.player-play{position:relative;appearance:none;-webkit-appearance:none;width:68px;height:68px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--paper2);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(138,109,59,.12);transition:transform .12s ease,background-color .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease}
+.player-play svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:1.44;stroke-linecap:round;stroke-linejoin:round}
+.player-play .ic-pause{display:none}
+.player-play.playing{color:var(--bronze);border-color:var(--bronze);background:rgba(138,109,59,.08)}
+.player-play.playing .ic-play{display:none}
+.player-play.playing .ic-pause{display:block}
+.player-play:disabled{opacity:.5;cursor:default}
+.player-play.loading::after{content:"";position:absolute;width:24px;height:24px;border:2px solid rgba(138,109,59,.25);border-top-color:var(--bronze);border-radius:50%;animation:xzlSpin .9s linear infinite}
+.player-play.loading .ic-play,.player-play.loading.playing .ic-pause{display:none}
+.player-nav:focus-visible,.player-play:focus-visible,.player-skip:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+@keyframes xzlSpin{to{transform:rotate(360deg)}}
+.dock-pane[data-pane="read"] .read-note{margin:0;padding:2px 4px 10px;text-align:center;font-size:11px;line-height:1.45;letter-spacing:.4px;color:var(--faint)}
+.dock-pane[data-pane="read"] .read-note[hidden]{display:none}
+@media(hover:hover){.player-speed:hover{border-color:var(--bronze);color:var(--bronze)}.player-nav:hover:not(:disabled){background:rgba(138,109,59,.08);color:var(--bronze)}.player-play:hover:not(:disabled){border-color:var(--bronze)}}
+@media(prefers-reduced-motion:reduce){.reader-dock{transition:none}.dock-panel.show{animation:none}.dock-tab svg{transition:none}.player-play.loading::after{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- 左侧目录 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div class="seal">隙</div>
+      <div>
+        <div class="side-title">隙中灵</div>
+        <div class="side-sub">小说正文 · 目录</div>
+      </div>
+      <button class="side-toggle" id="sideToggle" title="收纳目录">‹</button>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <div class="side-vol">卷一 · 市井烟火<button type="button" class="vol-tog" id="volTog" aria-expanded="true">收纳</button></div>
+      <div class="side-case">案 01 · 雨夜彩帛庄</div>
+      <a href="#ch1" class="cur"><span class="a-t">第一章　雨夜惊报</span></a>
+      <a href="#ch2"><span class="a-t">第二章　残茶未冷</span></a>
+      <a href="#ch3"><span class="a-t">第三章　痕迹与笔迹</span></a>
+      <a href="#ch4"><span class="a-t">第四章　夜归人</span></a>
+      <a href="#ch5"><span class="a-t">第五章　左手</span></a>
+      <a href="#ch6"><span class="a-t">第六章　一碗汤饼</span></a>
+    </nav>
+  </aside>
+
+  <button class="fab" id="fab" title="展开目录">☰</button>
+
+  <div class="font-ctl" role="group" title="字号缩放（电脑 18／20／24，手机 16／18／20）">
+    <button id="fsInc" title="放大字号">A+</button>
+    <div class="lbl" id="fsReset" title="恢复默认">字号</div>
+    <button id="fsDec" title="缩小字号">A−</button>
+  </div>
+
+  <div class="content">
+    <header class="book">
+      <div class="wrap">
+        <div class="seal">隙</div>
+        <h1>隙中灵</h1>
+        <div class="sub">古代悬疑轻喜剧 · 五卷百章 · 小说正文</div>
+        <div class="verline">时辰从口 · 推算在心 · 1.12.31.01</div>
+        <div class="meta">
+          <span>舞台 <b>鄞县 · 金陵 · 运河 · 京城</b></span>
+          <span>纪年 <b>大雍 · 承平七年</b></span>
+          <span>当前 <b>卷一 · 市井烟火</b></span>
+          <span>版本 <b>1.12.31.01</b></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+
+      <nav class="mobile-toc" id="mobileToc">
+        <div class="mtoc-title">目录</div>
+        <div class="mtoc-case">案 01 · 雨夜彩帛庄</div>
+        <a href="#ch1">第一章　雨夜惊报</a>
+        <a href="#ch2">第二章　残茶未冷</a>
+        <a href="#ch3">第三章　痕迹与笔迹</a>
+        <a href="#ch4">第四章　夜归人</a>
+        <a href="#ch5">第五章　左手</a>
+        <a href="#ch6">第六章　一碗汤饼</a>
+      </nav>
+
+      <div class="vol-tag">VOL.01 · 市井烟火 · 第 1 – 20 章 · 鄞县</div>
+
+      <!-- ============ 案 01 ============ -->
+      <section class="case-open" id="case01">
+        <div class="case-no">案 01</div>
+        <h2 class="case-title">雨夜彩帛庄</h2>
+      </section>
+
+      <!-- ============ 第一章 ============ -->
+      <article class="chapter" id="ch1">
+        <div class="ch-head">
+          <div class="chn">第一章</div>
+          <h2>雨夜惊报</h2>
+        </div>
+
+        
+
+        <p>承平七年，秋。</p>
+
+        <p>雨从入夜落起，缠到五更还没停。鄞县临着浙东运河，正街两旁彩帛庄、酒肆、质库鳞次栉比。雨水混着河上的腥气，把整条街浸得发潮。东边天际压着一层灰黑，云缝里透不出半点亮光。</p>
+
+        <p>卯初过半，夜色还未褪尽，县尉廨舍的院门就被拍得咚咚直响。</p>
+
+        <p>廨舍是县衙拨下的一进小院，正房三间：东次间作卧室，西次间落着锁，专堆旧档与私札，明间书斋的案卷码得齐整，连镇纸都端端正正地压在案卷右上角。沈砚披衣起身，先摸过枕边那半块磨得发亮的旧墨，揣进袖中，才移步去开门。</p>
+
+        <p>门开一线，雨气裹着寒意扑进来，小院青石板被夜雨打得透湿。阶下一丛麦冬、一口陶制大水缸，在门灯昏黄的光晕里只余下模糊轮廓。</p>
+
+        <p>门外是县衙差役张二，浑身淋得湿透，胸口起伏得急，话里夹着喘：“沈县尉，恕小的惊扰，正街林家彩帛庄出人命了！”</p>
+
+        <p>“几时发现的？”沈砚刚醒的嗓音偏低，不急不缓。</p>
+
+        <p>张二抹了把脸上的雨水：“刚发现。值夜的伙计交班盘库寻东家寻到书房前，撞开门才见东家自缢了。”</p>
+
+        <p>他说了句稍候，回身掩上门，取了油纸伞，又顺手把一方干净素帕塞进袖中，随张二往彩帛庄赶去。</p>
+
+        <p>雨还在下，青石板路泛着水光，他撑伞走着，鞋尖避开一处处积水坑洼。巡铺屋前两盏灯笼在雨雾里晃动，梆子声从巷口传过来，闷沉沉的。街头卖早炊的人家刚生起燎炉，铁汤锅咕嘟作响，笼屉缝里顶出团团白气，热气裹着面香，在雨里散不出几步就淡了。</p>
+
+        <p>沈砚边走边问：“门是闩着的？”</p>
+
+        <p>“闩着，伙计撞了半天才撞开。”张二在伞后半步跟着，声音低下去，“街坊早就有些传言，说怕是早年间那桩事找上门了。”</p>
+
+        <p>这类传言他听得多了，但凡死了人，坊间总爱往旧事上扯，可查来查去，从来都是人心作鬼。沈砚没有接话，只把伞往风来的那侧偏了偏。</p>
+
+        <p>林家彩帛庄在正街中段，是鄞县数得上的铺子，前头三间店面卖绫罗绸缎，兼营番锦舶货，后头连着染坊。沈砚到时，三间铺面的门板还上着，只卸下两块供人进出；檐下缩着四五个伙计，都披着蓑衣站着，见了官差，连忙躬身让道。</p>
+
+        <p>沈砚没急着往里走，先沿东侧夹巷绕到后街。他走得很慢，拣着砖棱落脚，目光贴着墙根一路扫过去。这巷窄墙高，一溜泥地被夜雨泡得稀软，又被往来脚夫踩乱，脚印的深浅新旧早分不清了。</p>
+
+        <p>绕到后街，书房北墙正贴着街沿，只在近地处留了一道窄小的泄水孔。往东几步，院墙还有一扇便门，门扇闭着，他伸手推了推，里头闩得死紧，门框没有撬痕。他默默记下，才沿夹巷折回正街。</p>
+
+        <p>沈砚回到正门，经过檐廊，西间三座绸样立架覆着薄棉纸，芸香混着蚕丝的气味淡淡的。穿过明间，进了坊院，库房没点灯，晾布架黑沉沉地立在东边，染坊的酸涩气混在雨里扑过来。再走过坊门，便是内宅天井，当中摆着一口大水缸，缸沿生着一层薄绿苔，阶下种着两株石榴。女使引着他进了后院，书房就在西北角。夯土地面经了夜雨，又被来回踩过，泥水乱成一片，再也辨不出是谁的脚印。</p>
+
+        <p>老仵作陈七提着黑木验尸箱，候在书房门外。见沈砚来了，上前见礼：“沈县尉，老朽守着凶地，一点没让人进去。开不开验，只等您一句话。”</p>
+
+        <p>“先看一眼。”沈砚应了一声，向房内望去。书房门敞着，断成两截的木闩掉在门槛边。闩是硬杂木，一寸半粗、一尺来长，断茬参差，茬口朝外翻开。林伯谦正悬在梁下，脚离地面约一尺多，脑袋微微歪向左侧，两只手垂在身侧，指尖微蜷。一张方凳倒在脚边，凳面朝外，地上有一道浅浅的擦痕。</p>
+
+        <p>陈七道：“是伙计和帐房撞开的门，一看死了人就退了出来，脚印都在门口这块。”</p>
+
+        <p>沈砚跨过门槛，在门内半步处蹲下，视线放平。书房里青石板铺墁，砖缝只积一层薄尘，板面上清楚地印着泥水印，从门口走到书案前，折回门槛边，又回到案后，步幅均匀，深浅一致，没有旁人的鞋印。</p>
+
+        <p>沈砚把全屋扫了一遍，书案居中，东壁书格三间，上层经史与绸缎样本簿，中层契券匣与商税则例，下层帐册、算经、货单封套，各归其位；西壁帐册柜上了锁，柜顶压着一叠货单；南墙两扇窗糊着桑皮纸，闭得严实；墙角一只陶炭盆，残着半盆冷灰。</p>
+
+        <p>“谁先发现的？”他开口问，声音落在淅沥雨声里，格外清晰。</p>
+
+        <p>“是小的。”一个年轻伙计上前。</p>
+
+        <p>沈砚道：“莫慌，从头把经过讲来，不要遗漏。”</p>
+
+        <p>伙计声音发颤，道：“小的值夜，交班前盘库，盘完的库单要请东家签押。刘妈妈每日卯初照例开坊门，今儿门一开，小的就随她进去。见书房门闭着，小的就喊东家，喊了半天没人应。”</p>
+
+        <p>“小的又伸手推门，”伙计咽了口唾沫，“门板纹丝不动，里头一点响动也没有。小的心里发毛，就叫了吴先生来，两人一起撞开的。”</p>
+
+        <p>“吴先生？”</p>
+
+        <p>“在、在。”人群里挤出个中年男子，青布长衫，留山羊胡，正是管帐的吴先生。他面色发白，眼神躲闪，眼睛往门槛边一溜，喉头滚了一下。</p>
+
+        <p>沈砚顺着他的目光看去，门槛内侧，一颗乌木算盘珠滚在石板地上，沾了水渍，乌沉沉的。</p>
+
+        <p>“死者昨夜几时回的书房？”</p>
+
+        <p>“回……回县尉，昨夜初更天。”吴帐房声音发紧，“东家说要连夜对帐，叫伙计们先睡，小的手里还压着一叠货单没核完，就在帐室里核验。将交二更时，隐约听见坊门那头门板响了两声，只当是刘妈妈去上闩。”</p>
+
+        <p>沈砚目光转向门边那个仆妇：“你是刘婆？”</p>
+
+        <p>刘婆扶着门框点了点头：“是……奴就是。”</p>
+
+        <p>沈砚问道：“昨夜你几时歇下的？歇下之前可曾有何异样？”</p>
+
+        <p>刘婆缓缓道：“昨夜初更时分，东家揣着帐册进了书房。过了半晌，吩咐沏了盏茶送过去。这几日东家心里像搁着事，时常独自翻帐到深夜。奴每夜等东家歇下才敢上闩，昨夜等了许久不见熄灯，也不闻唤人，奴只得先去把坊门落了闩。”</p>
+
+        <p>沈砚问：“大约什么时辰？”</p>
+
+        <p>刘婆想了想：“约莫二更刚过，奴闩了门便回了。卯初奴照例起身，开了坊门，放女使去伙房打火。管库在坊门那头候着，说盘完了库，要送库单请东家签押。奴就领他到书房前，不曾想好端端的竟出了这事。”说罢掩面而泣。沈砚又问：“后院北墙的便门呢？昨夜可有人进出？”刘婆强撑着答：“那门入夜便由奴上了闩，昨夜没人叫门，奴也没听见声响。”众人见她伤心，忙将她扶了下去。</p>
+
+        <p>沈砚听罢，嘱咐完众人，走到书案前仔细察看。案上一方端砚，砚池余墨结了一层薄皮，边缘发干，中心还润着。案角立着一盏铜油灯，灯芯烧成一截焦黑，盏底只余一层薄油，早已熄了。一只影青釉茶碗倒在案上，泼洒的茶水已干去大半，只在案角与滴落处留下几处深色湿痕，碗里的残茶尚未涸尽。</p>
+
+        <p>沈砚望了一眼门外天色，问陈七：“这会儿什么时辰？”陈七道：“该是卯正过半了。”沈砚心下暗想，仲秋雨夜天凉潮重，倒也说得过去。</p>
+
+        <p>他走到南墙格子窗前，窗沿青石积着一线薄水，水面浮灰，没有手印与划痕，里侧铁销扣得死紧。</p>
+
+        <p>沈砚目光重新扫过整个书房，走到北墙根泄水孔边蹲下。墙根贴地开着道窄口，不过三寸宽、两寸高，孔沿砖棱被水浸得发乌，孔底还汪着一线水。潮凉的雨气从孔里透出来，混着砖灰的土腥味。</p>
+
+        <p>雨打在瓦上，噼啪作响。沈砚走回案边，目光落在案角那只倒着的茶碗上，碗身下压着一角麻纸，纸边从碗底露出一线，已被茶水浸成深色。他把茶碗轻轻挪开，纸上只剩一个字：</p>
+
+        <p>雍。</p>
+
+        <p>墨洇了水，沉得发黑。</p>
+
+        <p>沈砚盯着那字看了片刻，指尖在袖里摩挲了一下那半块旧墨。</p>
+
+        <p>他轻轻捻了捻纸角。这纸比寻常麻纸厚韧，凑到窗光下细看，纸面有细密帘纹，比市面上普通麻纸精细得多。</p>
+
+        <p>“这纸，庄里近来是谁送来的？”沈砚忽然问。</p>
+
+        <p>吴帐房还在门外候着，听到询问，赶忙答道：“纸？帐纸都是南街纸铺按季送来的。”</p>
+
+        <p>“这张呢？”沈砚托起那一角纸，纸角还沾着茶渍，目光在吴帐房脸上停了一停，“看这样式，可不是寻常帐纸。”</p>
+
+        <p>吴帐房一怔，“这个，小的不知，许是早年间的。”</p>
+
+        <p>天色渐渐亮开，门外的雨声里忽然杂进脚步与人声。原是漕船今早到埠，周衡天未亮便去码头点检，此刻才到庄前。他步行入内，到书房外站住，官帽檐还滴着雨，抬眼往屋里一扫，眉头就皱了起来。</p>
+
+        <p>“怎么回事？”他抖了抖雨衣上的水，“好好的怎么就自缢了？”</p>
+
+        <p>沈砚拱手道：“明府，下官已略看过，尚难定论，容细勘后再禀。”</p>
+
+        <p>周衡道：“难道不是自缢？”话一出口，他自己先顿住，目光在门槛边那截断闩上停了停，话声沉了沉：“怎么和三年前城郊那一桩如此相似？”</p>
+
+        <p>沈砚听得不是很真切，“三年前？”</p>
+
+        <p>周衡挥挥手：“陈作头，验！仔细验！沈县尉，你盯着点，查仔细了，有什么异样即刻来报。县衙还有公务，本官先回了。”</p>
+
+        <p>“诺。”沈砚把纸折起收进袖中，与那半块旧墨放在一处。</p>
+
+        <p>周衡的背影出了院门，沈砚才走近一步，低声问陈七：“方才明府提的那桩旧案，你当年可曾到场？”</p>
+
+        <p>陈七朝院门瞥了一眼：“老朽没上手，只听了一耳朵，那年秋里死的是江宁来的粮商，官府照自缢结的案。倒是他家眷不服，三年里头一趟趟来县里鸣冤，说人好好的怎会自缢。”</p>
+
+        <p>沈砚问：“旧卷宗还寻得着么？”陈七点了点头：“在架阁库，得陆主簿允准才取得出。”</p>
+
+        <p>雨还在下。檐水一线线落在阶前青石上，溅开，又收了回去。</p>
+      
+      </article>
+
+      <!-- ============ 第二章 ============ -->
+      <article class="chapter" id="ch2">
+        <div class="ch-head">
+          <div class="chn">第二章</div>
+          <h2>残茶未冷</h2>
+        </div>
+
+                <p>雨势稍歇，檐角滴水。后院墙头青苔发黑，空气里浮着湿土、染料与冷灰的涩气。</p>
+        <p>陈七在书房门外瓦盆净手，掀开黑木箱，于梁下铺开白布，将竹签、白帕、小盏、银针一一摆齐。先验过尸身足胫、脚背血坠，才解下平放。</p>
+        <p>沈砚亦净了手，先用皂角揉洗，再用井水冲过，擦干才跨进门。</p>
+        <p>县衙贴司李墨抱着一叠空验状跟来，砚台搁在门外条案。他在门边铺开验状，笔尖悬着，等陈七开口。</p>
+        <p>陈七先按肩头，翻看眼睑瞳人，再探胸口四肢：“胸腹已凉，唯心口尚存一丝温气；手足已凉，血坠沉在足胫、脚背，一片紫黑，指按略淡，起指仍红，腰背只有淡痕。面色泛青，唇微紫，舌未吐出，牙关不紧。”李墨逐项录下。</p>
+        <p>陈七顺着颈间摸过去，指尖一顿：“两道沟痕，痕起颈后，绕过喉结下方，在颈前收束，颈后略见交叠。宽而浅的一道，左侧压得重，皮肉微翻，右侧浅平，沟底紫赤，边有血晕。宽痕中又压一道细沟，窄而深，斜往上，颈后两股分开，沟底发白，无血晕。”</p>
+        <p>沈砚看那道宽痕，左右一比：“左深右浅。”他顿了顿，目光落在颈后交叠处，“下手的人惯用左手。”</p>
+        <p>“还有这个。”陈七用竹签在宽痕边缘一挑，挑出两根极细的丝，衬在白帕上。丝色发暗，捻在指间柔滑。“宽痕里嵌着的，应是绸子。”</p>
+        <p>陈七又翻看死者十指指甲缝，再查手臂、手腕、足胫：“指甲缝干净，没有皮屑、丝线。手足无抓挠抵抗伤，肘膝也无磕碰擦痕。”</p>
+        <p>翻到右手，他停了停：“中指缝里嵌着一星深色东西，不是皮屑，也不像丝，倒像布毛。太小，说不清。”</p>
+        <p>“留到后验。”沈砚道。</p>
+        <p>“不像挣过命的。”陈七直起腰，“若是醒着被勒，手先抓绳、脚乱踢，手上、地上早乱了。这双手还顺在身侧，手指没见抓挠的痕迹，倒像没怎么动弹就没了气。”</p>
+        <p>陈七端起茶碗就窗光嗅了嗅，又取银针探入盏底，抽出仍作青白。他摇头：“县尉，这茶闻着发闷，像掺过草药。”</p>
+        <p>沈砚问：“可验得出是哪一味草药？”</p>
+        <p>陈七搁下银针：“银针只验得砒、硫、铅、汞，草木泡的验不出，残茶得带回细验。”</p>
+        <p>沈砚俯身案角，用竹签拨开半凝的茶沫。盏底余凉，茶气里裹着一丝极淡的闷腥草气，凑近盏口才辨得出。他取细竹签钝头刮了刮盏底，刮起几星细屑，粗看只当茶末，捻开却粉质极细。</p>
+        <p>他把碗推回案角，又令陈七解衣细查，未见针眼、毒疮、暗伤，致命处只在颈上。陈七略一推算：“冷雨夜，按这凉热，人该死在二更前后。”</p>
+        <p>验尸完毕，沈砚临出门唤住陈七吩咐：残茶封盏；指甲缝里那星物事另取白绢收好；两道索沟依样画图入册，宽窄深浅走向记明；旁人不得再碰尸身与书案。陈七一一应下，将黑木箱收拾停当。</p>
+        <p>辰正，天光大亮，庄上伙房送了早食过来：一锅稀粥，一摞炊饼，几碟腌菜，搁在坊院饭堂。公人与伙计分两班轮换用饭，始终留两个人守着书房门口，不许闲人靠近。沈砚草草用了半碗粥、半块炊饼，便搁下箸。陈七把碗底刮得干净，吃罢又从怀里摸出个小纸包，拈了一块蜜煎放进嘴里。</p>
+        <p>问话挪到坊院北缘西侧的帐室。这间屋临着染坊，窗纸滤进一片寡淡的天光，窗下一张长案，案上笔墨、砚台、帐册堆叠整齐，案头一把乌木算盘。靠墙一架立柜，格里分门别类码着流水帐、货单、佃租底簿，封皮上墨书标签，字号细小工整。屋里一座炭火盆，哔剥烧着，潮气被烘出一股陈纸与墨锭混合的气味。</p>
+        <p>吴先生坐在案后，一只手死死按在摊开的帐册上，指节发白。他四十上下，面皮蜡黄，眼窝发青，好似一夜没睡。沈砚在案对面坐下，张二在旁执笔预备记录。</p>
+        <p>“昨夜初更以后，庄里都有谁走动？”沈砚问得不急，先不看他，随手翻了翻案上帐册的封皮。</p>
+        <p>“回县尉，小的……小的初更后就在这帐室对帐。”吴帐房答道，“把上月各色绸缎的数目核完，约莫二更初，小的到坊院晾晒场盖了一回晾着的绸样，回来就吹灯歇下。店里伙计三个，掌铺的家在本厢坊，夜里回家去；管库的和跑堂的睡伙计房。染工两个，睡染坊旁那间通铺。夜里各睡各屋，旁人的动静，小的实在说不清。”</p>
+        <p>沈砚把话头又绕回原处：“雨这么大，你怎知是初更？”</p>
+        <p>“小的是听鼓估的。”吴先生答得顺了些，“昨夜雨大，鼓声隔着雨，没听真。”他说到这里，声音又低下去，“谁知道……”</p>
+        <p>沈砚追问：“你早间说，将交二更时在帐室听见坊门门板响。雨这么大，隔着院子，怎么听得见？”</p>
+        <p>吴帐房垂下眼，忙道：“小的……小的在帐室没听真，是约莫二更初到晾晒场盖绸样时，才听见那头闷响了两声，还以为是刘妈妈去上闩。”</p>
+        <p>沈砚取来素帕衬着，把乌木算盘珠搁到案上，又把案头那把乌木算盘挪过来，并排一比。珠色、木纹、孔径都相合，算盘上缺珠的位置也正对着这一颗。吴先生眼皮猛地一跳，手往后缩了缩。</p>
+        <p>“珠是从你算盘上落的。”沈砚看着他。</p>
+        <p>“是、是撞门那会儿乱，小的跟着过去，许是挤碰掉的……”吴先生忙不迭辩解，“小的没进书房，就到门口。”又察觉失言，脸白了一层。</p>
+        <p>沈砚翻着算盘其余珠子，目光落在案上那方砚台。墨已干成硬块，笔洗净，挂在笔架上。他指尖在砚边一叩：“你既说对帐到二更初，砚台怎么干得这样透？”</p>
+        <p>吴先生肩头一缩，喉结滚了两滚：“小的……小的对完帐便洗笔收了砚，许是炭盆烘得干。”</p>
+        <p>“炭盆在窗根，离案三尺。”沈砚盯着他，“你二更初才离案，回来就吹灯，中间连砚池都没涮，哪来这一层硬壳？”吴先生嘴唇哆嗦，答不出整话。沈砚顺手抽出案上几页货单，就窗光一照：墨色发亮，入纸不深，笔势在临摹东家的字，却压不住腕。他没说破，只把纸页按回帐册。</p>
+        <p>后街对门香烛铺的苏三娘被请来，三十出头，袖口沾着香灰。她楼上卧房正对林家北墙，却说昨夜雨大，早关了铺板，只听见雨打瓦檐，墙里动静一点没听见。</p>
+        <p>沈砚送到后街，见墙根明沟淌着浑水，北墙高檐深，雨声一起，墙里什么响动都闷死了。他叮嘱两句便回院。</p>
+        <p>沈砚顺路到内宅正房廊下。东次间门半掩，素帘低垂；林夫人王氏一身白麻孝服坐在帘后，女使立在门边。他隔帘问昨夜可听见响动，帘后静了片刻，才传出沙哑一声：“雨下了一夜，奴什么也没听见。”再问父子拌嘴，只低低道：“劝过两回，谁也没听奴的。”便再无声息。沈砚转身回了坊院。</p>
+        <p>庄上三名伙计被叫到帐室。掌铺先上前，拱了拱手：“小的昨夜初更便回家歇了，今早卯初赶回来卸门板，刚到檐下就听人说庄里出了事。”<br></p>
+        <p>“一夜没再出门？”</p>
+        <p>“没有。小的家就在正街东段，离铺子不过几步路，夜黑雨大，回去就睡了。”</p>
+        <p>管库的俞五想了想，道：“初更过半，小的到院角解手，大致听见东夹巷那头有脚步过去，之后便回房睡了。”</p>
+        <p>沈砚看向剩下那个瘦小些的伙计：“昨夜那盏茶，是你送的？”</p>
+        <p>“是。”阿福垂着眼，“东家吩咐沏的，小的就送去了。”</p>
+        <p>“什么时辰？”</p>
+        <p>“大致初更末。小的早先听正街初更梆子响过一阵，才去伙房提水。”</p>
+        <p>“东家开门接茶时，可有什么言语？”</p>
+        <p>阿福想也没想，摇头道：“没有。东家开门接了茶盏，掩上门，小的就回伙计房了。”</p>
+        <p>“回房就歇了？”</p>
+        <p>“歇了，一夜没再出去。”</p>
+        <p>问话间隙，庄里一个老伙计小声提起，少东家三日前去邻县收帐，至今未归。又有人怯怯添了一句，说前几日少东家还劝过一回，父子俩为着帐上的事拌了嘴。话音刚落，旁人都沉默下来，互相觑着，不敢再多嘴。</p>
+        <p>沈砚问：“可知二人为何拌嘴？”老伙计答：“好似近半月帐上几笔流水对不拢，少东家疑心有人做了手脚，父子俩才拌了几句。东家怕传出去坏了字号，不肯报官，只说先自己查清。”</p>
+        <p>逐一问罢，帐室里静下来，只听得炭盆里火星轻爆。廊下伙计都垂手立着，两个染工、打杂的寿儿和几个铺面伙计缩着肩候着，蓑衣上的雨水顺着衣角滴在阶前，连咳也不敢咳一声。沈砚合上帐册，目光在众人脸上扫过：“今日问到这里。各人照旧回屋，这几日不要出庄；想起什么，随时来报。”众人低声应了，依次退出去。吴帐房走在最后，跨出门槛又回头看了一眼案上的乌木算盘，才低头出去。</p>
+        <p>沈砚刚出帐室，张二便迎上来低声道：“魏节级在铺面檐下等您。”魏烈甲叶上还挂着水珠，见面便道：“帐室里的话，底下人都回给我了。算盘珠是他掉的，帐上又有亏空的风声，砚台上又答不出话。人一跑就难拿了，依我说，先锁起来问。”</p>
+        <p>“珠只能证他到过门口，亏空是另一桩事。”沈砚摇头，“砚台只说明他瞒了时辰，定不了命案。锁错了人，真凶就在眼皮底下睡安稳觉。”</p>
+        <p>魏烈咂了下嘴，还要再争，坊门外忽然有人来报：周知县到了。周衡早间回衙处置完几件公务，到底放不下这桩命案，辰时末又折回庄上；油衣上水光未干，靴底泥比早间厚了一层，进院先问：“吴帐房怎么说？”魏烈把算盘珠、亏空、砚台三事一一道了。</p>
+        <p>周衡听完，沉默片刻，看向沈砚：“吴帐房跟这案子脱不了干系。你手里这些，够拿一个上申详的凶手了。”</p>
+        <p>“帐上那几页货单，墨浮在面，笔势都在学东家的字，不像吴先生平日的手笔。”沈砚道，“我还没验完——”</p>
+        <p>“我没让你不验。”周衡把声音放缓，“可人已经问到这个地步，总不能再放回去。先扣在铺面后罩房，等你验完。验不出第二个，照吴帐房办；验得出，我再放人。”</p>
+        <p>魏烈应声带人下去。吴先生被带过廊下时，脚下一软，扶住了门框。沈砚站在帐室门口，手里还捏着那几页帐纸；雨又落下来，檐水连成一线。人已经扣下了，他手里只有这几页墨迹未干的帐纸。</p>
+      </article>
+
+      <!-- ============ 第三章 ============ -->
+      <article class="chapter" id="ch3">
+        <div class="ch-head">
+          <div class="chn">第三章</div>
+          <h2>痕迹与笔迹</h2>
+        </div>
+
+                <p>巳正，雨脚断了，后院墙头还在滴水。吴先生被扣在铺面后罩房，两名差役守着；若拿不出第二个凶手，便要照他的名目申详。周衡在前头铺面等信，没往后院来催。沈砚回到书房复勘，陈七被留下补验，提着验尸箱跟在后头，张二守在院门口。屋里冷灰气散了些，混着窗外湿土返上来的潮味。</p>
+        <p>他先捡起两截断闩，拿到南窗下，就着窗光仔细查看。断口犹新，位置正在中段薄处；闩尾粗凸旁一段细颈上，有一道新鲜细痕，细如棉线，绕着木闩磨了小半圈，边缘起毛；细痕里还挂着一小截断棉线，他用竹签挑出，衬进白帕封好。</p>
+        <p>他又蹲到门槛边。旧青石门槛被脚步磨得中间低、两头高。他叫张二把门合上，门底漏出一道半指宽的光缝。他俯身贴着门槛，借那线天光侧看，石面上才现出两道极浅的平行磨痕，从门缝斜斜拉向门轴，石粉还浮在缝里，手指一蹭便白。</p>
+        <p>“陈作头，你看这两处。”沈砚指尖点了点细痕，又指了指门槛。</p>
+        <p>陈七眯眼看了好一会儿，取竹签比了比痕宽，点头道：“应是线磨的。可这闩木硬沉，寻常线哪拖得动？”</p>
+        <p>“勒不动闩，拖得动位置。”断闩在他掌里转了半圈，粗粝木茬蹭过指腹，指尖顺着细痕虚虚一划，“线不撞闩，只把闩顺着槽带过去。”</p>
+        <p>他转到北墙根，泄水孔嵌在墙基里，薄生铁栅板拿小木销卡住，本是排书房积水的。墙根青苔湿滑，孔边聚着一线雨水，泥痕未动。他俯身凑近，见栅板内侧卡着几根细丝，色泛黄褐，触手柔滑。他用竹签挑出，衬进白帕收好；栅板木销朽了半截，松松搭在孔沿，从外头一推便动。</p>
+        <p>他叫张二从坊门进来，照生客脚程穿过天井、正房后门，一直走到书房阶前。张二鞋底沾了后院夯土的黄泥，一脚踩进书房，青石板上立刻多出一串泥印。沈砚让他停在门槛外：“从泥地里走来，鞋底没有不沾泥的。凶手要进书房，要么在门外换鞋，要么就得在书房里再留一串泥印。”</p>
+        <p>他带张二绕到二进坊院东墙的匠门。门扇掩着，内闩只虚搭着，半截露在槽外，是平时运货、染工进出走的门。沈砚叫张二卸闩推门，蹲下去看门槛外沿：青石边蹭着一小片黄泥，泥还湿着，里头印着两道细齿痕，像木屐齿；门内闩槽边另有一道半寸来长的新擦痕，木刺微微翻起。</p>
+        <p>“闩只虚搭着，门槛外却蹭了新泥。”沈砚用竹签刮了一点泥，在指腹间捻了捻，“这泥不是今早蹭的，是昨夜有人从这里进出，出去时把闩搭回槽里，没推到底。”他叫张二寻来一副旧门闩，依样穿线试了几回：头两回线一收就滑脱，第三回才把活套兜稳；换过粗细不同的线再试，活套一兜便稳，一收便进槽，回回都成。沈砚把线收进白帕，蹲回门槛边。</p>
+        <p>从匠门出去就是东夹巷。沈砚从巷口慢慢往里走。巷心泥地水光一片，脚印被雨水泡得模糊，辨不出新旧；墙根低洼处积着烂泥，没有踩踏痕；墙头瓦口也没有蹬松的新茬。一路不见攀爬落脚之处。他又绕到后街，北墙便门仍从里头闩着，没有撬痕；墙根泄水孔那片水还平着，没有蹚踩的痕。门、泄水孔、外墙三处都不见破口。</p>
+        <p>回到坊院，他特意转到库房东山墙与晾布高架之间的死缝。缝口三尺来宽，堆着旧竹竿、废布头，墙根一丛野苋，夯土叫雨水洇得发软。沈砚蹲下看了半晌，只见旧雨点打出的小坑，没有鞋印袜印，草叶也没有新踩折的。张二问要不要再走一遍，沈砚摇头：“这里不通后院，也不通内宅，藏不住人。”</p>
+        <p>回到书房，把书格、抽屉和靠西墙的帐册柜又查了一遍：各色簿册仍在原处，覆货薄棉纸没有掀动，铜锁也未见撬过。若是外人潜入图财，总该翻动；屋里却整整齐齐，只有案上帐册被撕去一页。</p>
+        <p>沈砚回到坊院，把几处时辰在心里重新对了一遍：初更过半，俞五在院角听见东夹巷脚步；初更末，阿福送茶，东家开门接盏；二更初，刘婆去坊门上闩，药力也升上来。那阵脚步正好落在坊院收工以后、坊门落闩以前，中间并不缺一个更点。</p>
+        <p>他叫来魏烈，低声吩咐：“派个靠得住的人，去楼茂家走一趟，看他床下有没有木屐，别惊动他家里人。”魏烈应声去了。</p>
+        <p>午正视过，日头刚偏，伙房又送了午食来，仍是轮换着在饭堂檐下用。沈砚扒了几口饭，心思仍落在那几道痕迹上，放下箸便又回了帐室。</p>
+        <p>张二从南门回来，说税铺记档上，三日前卯正有一主一仆出城，往慈溪去了。沈砚嗯了一声，叫张二带两个人沿后街明沟往下去：“绸子轻，顺水走不远。见着素色绸子就收起来，别用手扯，拿竹钳夹。”张二应声去了。</p>
+        <p>吴先生还扣在后罩房。沈砚把帐册摊在窗下，逐页翻捡，先看纸料，再看墨色，最后才落到笔锋上。死者亲笔的帐页，字迹沉稳，横平竖直，墨色沉在纸里，一色到底；落款处收笔干脆，看得出常年握笔的腕力。夹在中间的几页货单与催条，笔意仿得有八分像，细看却浮：起笔飘，收笔怯，转折处压不住腕，横画收尾偶尔发抖。他抽出那几页，对着窗光一照，墨浮在纸上，纸背不透，是后抄补上去的。</p>
+        <p>“有人仿过东家的字。”沈砚把帐册推给陈七看，指尖点在那几页浮笔上，“仿得勤，临过不少遍，到底笔力不够，压不住。”</p>
+        <p>门外当值的差役报了一声，说吴先生要见县尉，问帐上的事。吴先生被差役带进来，先往那几页浮笔上瞟了一眼，说：“这几页是小的补的。上月货单缺页，小的怕东家查帐对不上，照底簿抄了几张填进去。”</p>
+        <p>沈砚把两页并到窗光下：“你平日批注，是圆熟小楷，收笔往回带；这几页横画收尾上挑，竖钩回锋，笔笔都在临摹东家的帖。你补帐，不会把自己的字写成这样。”他又点了点纸角：“纸毛还新，墨浮在面，是这几日新填的。你说的‘上月缺页’，对不上。”吴先生喉结动了动，没接上话。</p>
+        <p>帐页编号与货目也被动过。缺的几页正落在近半月，仿补的纸页填在中间，收支勉强接得上，几笔横竖却对不拢。像是有人把要紧几页抽走，再拿新纸填上，图的是次日翻开不露空档。册边另有几行批注，圆熟小楷，笔画软，那是吴先生的字，与仿页不是一路。沈砚合上册子，心里分得清：仿页的不是吴先生。可这三个字只能把吴先生从凶手位上揭下来，却还指不出真正仿字的人；扣人的事压在头上，真凶仍藏在庄里。立柜下格压着一叠当票，麻线扎着，上头几张日子都新，押的是妇人钗环与一件旧绸袍。亏空逼到典当家里的地步，不是一日两日。</p>
+        <p>他把帐册放回案上，目光落到西壁帐册柜底层。近帐缺页前后有几笔“付玉价”，纸色墨气都透着旧，不似近月新记；他起了疑，才去翻柜底旧帐。柜里压着一卷旧帐，封皮泛黄，题签上写着“江宁徐寄”四个小字。他抽出来一翻，封底前少了一页，撕口毛毛茬茬，正与茶碗下那一角残纸对得上；旧帐里另夹着一张发暗的残角，隐约可见“付玉价若干”的墨书。沈砚转头问吴先生：“东家查近帐，怎么翻到这卷旧帐上来？”吴先生在后头低声道：“原只查近帐，后来见那几笔‘付玉价’与旧帐笔路相合，才把这卷旧帐翻出来逐页对。那是三年前东家旧友寄存的，东家近半月常翻，翻完就锁回去，小的不知细情。”</p>
+        <p>沈砚没应声，只把那卷旧帐与残纸并在一处，用白帕包好。陈七凑近，把补验的东西呈上：从死者指甲缝深处又挑出一小截青布纤维，细麻，染成靛青，织得细密，不是伙计短打那种粗麻。“倒像铺里管事人穿的长衫料子。”陈七道。沈砚接过来对着光看了看，记下材质，又取白绢封好。陈七又道：“方才在书房揭布复看，两腋各有一道布带兜出的红痕，胸前这一点圆印，是铜钩压的；早间只当是衣裳褶，细按才认出来。”</p>
+        <p>排查便落到庄上几名伙计身上。张二从下游空手回来复命，沈砚便让他把三人逐一唤到帐室外，远观近问。头一个掌铺楼茂，入庄三年。沈砚问起籍贯，他说是本厢坊人；张二在旁低声补了一句，坊里老户只记得他三年前搬来，先前没见过。楼茂嗓门亮，说话时右手比划，递布、扯尺、收钱也都使右手，看着是个十足的右撇子；右手虎口另有一道厚硬的长条茧，隆起偏外，不像拨算盘、扯尺磨出来的圆茧。张二递过一盏凉茶，他左手先伸出去托了盏底，随即换回右手，笑道：“右手顺手。”那“顺手”两字带出一点压不住的江北口音；他自己也觉出，喉头一紧，忙清了清嗓子改口：“小的在这边长大，口音杂。”沈砚看在眼里，没作声，只把左手托盏与那半句江北腔记下。</p>
+        <p>第二个管库的俞五，手脚粗，肩背结实，茧子在掌心与指根，是搬货抬布的痕迹；翻过来看，不见细绳勒出的红痕，铺盖底下也没有什么扎眼的物事。问起昨夜，他只说初更过半到院角解手，听见东夹巷脚步，其余一概不知。</p>
+        <p>最末一个叫阿福，江北来的浮客，半年前进的庄，跑堂送水。他垂着眼，话极少，站在人堆里最不显眼。他右手虎口也有一道偏外的硬茧，像常年撑船拉纤磨下的印子；指节间还有几道细浅的红痕，新旧交叠，像被细绳反复勒过。这伙计身形瘦小，肩窄腰薄，站着时微微含胸；左手拇指抵着衣缝，右手垂在身侧，指甲剪得齐整。</p>
+        <p>“阿福。”沈砚随口唤了一声，目光仍落在帐册上。</p>
+        <p>那伙计肩头几不可察地一缩，抬眼时眼里还带着慌，手忙垂下去，开口是一口压得低的江北口音：“小的在。县尉有何吩咐？”</p>
+        <p>“你说回房就歇了。可有人见你回房？”</p>
+        <p>“小的……小的回房便歇了，院里没人瞧见。”阿福答得快，说完又低下头去。</p>
+        <p>“门开了多大？里头你看见什么没有？”</p>
+        <p>阿福抬起头，想了想：“只开了半扇，东家侧身挡在门口接的盏。小的没往里看，递过茶就退了，门随即掩上。”</p>
+        <p>沈砚没再追问。阿福左手、虎口长条茧、江北口音、指缝细红痕、送茶，桩桩都往他身上落；可楼茂也有左手托盏、江北腔与右手虎口一道长条茧。两人的棉线颜色、粗细都还待比，药末又是在罐底，单凭送茶也说不通。他让人去伙计房铺盖边查了一回：阿福枕下只有一个旧针线笸箩，里头几支钢针、几段棉线、一绺粗麻线，还有半块补衣剩下的素绸，没有练字废纸，也没有钥匙。顺问同铺打杂的寿儿，寿儿说阿福送茶回来就上铺睡了，夜里没见他起身。沈砚叫张二把棉线剪下一小段封好，原样放回。陈七在廊下看清楼茂身上那件青布长衫，借光捻了捻丝头，向沈砚低声道：“颜色、粗细都对得上。”</p>
+        <p>转头，他让随行差役把楼茂柜台下那只上锁的抽屉卸开。锁舌一崩，里头东西摊在案上：一小轴棉线，几张裁剩的麻纸，纸上反复写着东家的名讳、货号和半个“雍”字；还有一个折起的空纸包，纸褶里沾着几星黄白细末。楼茂立在檐柱边，嗓门低了下去：“那纸是小的学记货用的，线是缝布头用的。”沈砚没接话，只把那几星黄白细末与茶盏底的一对照，收进物证匣。</p>
+        <p>这时魏烈从外头回来，手里提着一双旧木屐，屐齿缝里嵌着黄泥，底还半湿。“从他家床底下起出来的。邻舍说初更见他回去，后半夜没听见门响；可他家后门临着一条窄巷，开在后墙上，从后头出去，前头谁听得见？”沈砚接过木屐，翻过齿底看了看，泥土颜色与匠门槛外那一小片新蹭的泥正相近，泥里还夹着半截新断的草茎。</p>
+        <p>他又叫人把东家平日独用的那只茶罐取来。罐里还剩小半罐茶末，拨开表层，底下也有几星黄白细末，与盏底、纸包里的是一路。阿福在旁看得发怔，沈砚问他这罐茶平日谁经手，阿福道：“东家的茶都是楼掌铺收着，跑堂的只管取一撮冲水。”</p>
+        <p>楼茂脸上还撑得住，向前半步，拱手道：“县尉，铺里还有几本旧帐压在柜底，帐册、钥匙都在小的屋里。容小的回去取来，也好对个明白。”</p>
+        <p>沈砚抬眼盯住他：“不必。你人留下，帐册叫旁人去取。”</p>
+        <p>楼茂的手在半空停了一瞬，笑意僵在脸上，慢慢退到檐柱边，眼睛却不住往坊门那边瞟。</p>
+        <p>窗外日头西斜，照得帐案上一叠帐册半明半暗。沈砚指尖在那一角“雍”字残纸上停留片刻，把封记的纸条又按紧一道，吩咐张二申初在坊院摆案，庄上的人一个不许放走。</p>
+      </article>
+
+      <!-- ============ 第四章 ============ -->
+      <article class="chapter" id="ch4">
+        <div class="ch-head">
+          <div class="chn">第四章</div>
+          <h2>夜归人</h2>
+        </div>
+
+        <p>未初，天色仍沉。雨停了大半日，云层压在屋脊上，内宅天井的青石还汪着水，周廊檐口一滴一滴往下落。正房明间已设了灵位，白布从条案垂到地上，案上一只青瓷香炉，三炷线香烧出细细的灰。尸身未入棺，仍停在书房，陈七和两个差役守着；王氏在东次间帘后，女使守在门边，刘婆一身素麻，立在灵案侧旁。</p>
+
+        <p>沈砚站在天井廊下，没进屋。张二从坊门那头快步过来，低声说了一句：“少东家回来了。”</p>
+
+        <p>话音刚落，坊门外已传来脚步声。一个二十出头的年轻人跨进天井，青布直裰下摆湿了半截，鞋帮上沾着泥，肩上挎着一只油布包袱，头发被风吹得有些乱。沈砚目光从他鞋帮扫过：泥色发白，夹着细沙，不像慈溪官道上的黄泥，倒像城东河埠头踩来的。年轻人抬头看见明间白布，脚步猛地一慢，肩上的包袱滑了半寸，又被他一把握住。</p>
+
+        <p>“爹——”</p>
+
+        <p>他几步跨上台阶，在灵案前双膝一弯，重重跪在砖地上，额头磕下去，响了一声。第二下，第三下，磕得额角发红。灵案前的砖地被膝盖上的泥水洇出两团深色。帘后传来一声压不住的哭，很快又被吞回去。刘婆抬起袖子擦眼睛，哽咽着唤了声：“少东家……”</p>
+
+        <p>林少君跪在地上，背脊起伏了好一阵，才哑着嗓子问：“我爹……什么时候没的？”</p>
+
+        <p>没人立刻答。沈砚在廊下看着他，道：“昨夜二更前后。”</p>
+
+        <p>少君的肩膀僵了一下，慢慢直起身。一截香灰断开，落在案面。他盯着灵位看了半晌，忽然低声问：“书房案上那只影青碗，你们收走了么？”</p>
+
+        <p>沈砚道：“收走了。”</p>
+
+        <p>少君垂下眼：“爹对帐，总拿它压纸。”</p>
+
+        <p>沈砚的目光在他侧脸上停了一停：“少东家知道碗在案上？”</p>
+
+        <p>少君没回头，语气倒还平：“爹的老规矩，庄里谁不知道。他每回对帐，都嫌纸边卷，拿茶碗压着。”</p>
+
+        <p>刘婆在旁低了低头，没接话。沈砚也没再追，只问：“少东家今早得信，是谁去报的？”</p>
+
+        <p>“铺里伙计。”</p>
+
+        <p>“庄里的事，我吩咐过不许外传。县衙没派人，庄里也没人出城。”</p>
+
+        <p>少君肩头一紧：“那……许是我娘打发人去的。”</p>
+
+        <p>帘后静了一瞬，王氏沙哑的声音传出来：“我没打发人。”过了片刻，帘后又低低响起一句：“你爹前日还念叨你，说等你回来，把帐对清。”</p>
+
+        <p>少君伏在地上，额头抵着砖地，半晌才应了一声：“娘，儿子回来迟了。”</p>
+
+        <p>少君直起身，仍跪着，没有回头。过了一会儿，才低声道：“想是路上听人说的。”</p>
+
+        <p>“路上听谁说的？”</p>
+
+        <p>“没细问。”他抬起手，扶住灵案边沿，指节泛白，“铺里出了这么大事，难道不该给我送信？”</p>
+
+        <p>“该。”沈砚应了一声，“少东家先歇一歇，过会儿请到帐室说话。”</p>
+
+        <p>少君却转过头，望向后院的方向：“我想先看看爹的书房。”</p>
+
+        <p>“书房还封着。”沈砚道，“少东家先给亡父上香。”</p>
+
+        <p>少君的手在案沿上停了一瞬。檐水从廊口滴下来，打在青石上。他慢慢收回手，重新跪正，朝灵位磕下头去。</p>
+
+        <p>帐室里，炭盆烧得暗红，窗纸透进一片灰白的光。案上帐册还摊着，乌木算盘压在角上，算盘珠缺了一颗，空出一小截轴。林少君换了件半旧青衫，头发还潮着，坐在案对面，两手拢在袖里。张二立在门外廊下，笔尖悬着。</p>
+
+        <p>沈砚先问：“少东家几时离的慈溪？”</p>
+
+        <p>“今早卯初得信，辰初动身。”少君答，“搭了便船，顺风，未初进的庄。”</p>
+
+        <p>“慈溪到鄞县，水路七八十里，辰初动身，未初就到，船倒快。”</p>
+
+        <p>“顺风。”</p>
+
+        <p>“哪条船？船户姓什么？”</p>
+
+        <p>少君顿了顿：“码头临时雇的，没问姓名。”</p>
+
+        <p>“船泊哪个码头？”</p>
+
+        <p>“东门码头。”</p>
+
+        <p>“慈溪的帐呢？”</p>
+
+        <p>“慈溪那家绸庄说年底再结，没收到。”少君抬起眼，“我原说住五日，今早得了信，才急着赶回。”</p>
+
+        <p>“昨夜宿在慈溪哪家客店？”</p>
+
+        <p>“县前吉祥店。”</p>
+
+        <p>“房钱多少？”</p>
+
+        <p>少君略一迟疑：“三百文。”</p>
+
+        <p>沈砚没接这话，只把案上茶盏转了半圈：“三日前卯正，少东家出南门，伴当呢？”</p>
+
+        <p>“留在慈溪等帐。”</p>
+
+        <p>“少东家可知道，东家因何而死？”</p>
+
+        <p>少君眉心一紧：“不是说……自缢么？”</p>
+
+        <p>“不是自缢。”沈砚看着他，“颈上两道沟，先被人勒死，再挂上去的。”</p>
+
+        <p>少君脸色白了一层，拢在袖里的手动了动：“谋财？”</p>
+
+        <p>“不像谋财。书房里整整齐齐，只少了一页旧帐纸。”沈砚停了一停，“还有，案上那只影青碗是倒着的。碗底黏着一角麻纸，纸上剩一个‘雍’字。”</p>
+
+        <p>少君脱口道：“碗倒了？”</p>
+
+        <p>话音落地，帐室里静了一瞬。炭盆里一根炭轻轻爆开，火星溅在盆沿。少君膝头一颤，椅脚在砖地上轻轻一响。</p>
+
+        <p>沈砚问：“少东家像是吓了一跳。”</p>
+
+        <p>少君喉头动了动，很快接上：“茶碗搁在案角，倒了也不稀奇……我小时候进书房，碰倒过一回，叫我爹骂了半日。”</p>
+
+        <p>“我方才没说碗搁在案角。”</p>
+
+        <p>少君嘴唇一抿，没答上来。过了一会儿，才低声道：“爹对帐总把碗搁在案角，我又没说错。”</p>
+
+        <p>沈砚没再逼，只看着他垂在膝上的右手。那只手攥得很紧，指节一节一节凸出来，过了片刻才慢慢松开。沈砚道：“少东家在灵前说，东家总拿碗压纸。如今听说碗倒，倒像是亲眼见过。”</p>
+
+        <p>“我没见过。”少君抬起头，眼底有些红，“县尉若不信，尽可去查。”</p>
+
+        <p>“‘雍’字那一角纸，少东家见过么？”</p>
+
+        <p>“没见过。”</p>
+
+        <p>“东家近半月翻过一卷旧帐，少东家可知道？”</p>
+
+        <p>“没听说。”</p>
+
+        <p>“少东家平日帮东家对帐么？”</p>
+
+        <p>“偶尔。”</p>
+
+        <p>“可认得能仿东家笔迹的人？”</p>
+
+        <p>少君眼神一动：“县尉是疑吴先生？”</p>
+
+        <p>“吴先生的字，不像。”沈砚把茶盏搁回原处，“我只问少东家知道什么。”</p>
+
+        <p>少君低下头：“我不知道。”</p>
+
+        <p>沈砚朝门外唤了一声：“张二。”</p>
+
+        <p>张二应声进来。沈砚道：“少东家说船泊东门码头。你带两个人，沿城东河岸的客店一家一家问：这三日有没有个年轻客商，自称姓林，或是形貌相仿的，单独投宿。”</p>
+
+        <p>张二应下，转身出去。少君坐在椅上，背脊一点点绷直：“县尉这是不信我？”</p>
+
+        <p>“信不信，问了才知。”沈砚把茶盏推回案角，“少东家若累了，先回灵前。”</p>
+
+        <p>少君站起身，走到门边，又停住：“我爹……真是被人勒死的？”</p>
+
+        <p>“是。”</p>
+
+        <p>少君迈出门槛，脚步声在廊下停了一停，才往内宅去。</p>
+
+        <p>不到半个时辰，张二便回来了，身后跟着一个五十来岁的汉子，青布短衫，裤脚还卷着，进帐室先躬身，眼睛却往屋里一溜，随即缩了回去。张二手里托着一本蓝布封皮的店簿。</p>
+
+        <p>“县尉，城东临河客店的店主带来了。”</p>
+
+        <p>沈砚让人去内宅请少君。少君回到帐室时，青衫前襟沾着一点香灰，面上一点血色也无。沈砚问那店主：“你认得这位少东家么？”</p>
+
+        <p>店主抬头看了少君一眼，又赶紧低下：“这不是……林三官人么？在小店住了三日了。”</p>
+
+        <p>少君脸一沉：“你认错人了。”</p>
+
+        <p>“错不了。”店主搓着手，“官人三日前黄昏来的，说姓林，行三，要一间清净房。小人还纳闷，看官人穿戴不像行商，倒像哪家铺子的少东家。昨夜初更末，官人说要出去走走，小人说天晚要落雨，官人没听；二更初过才回来，鞋袜都湿透了，前襟也湿了一片，像在雨里站过。小人叫灶上烧了热水送去，官人脸色发白，小人问要不要请郎中，他说不用，只把门关上了。今早卯初，官人又出去了，门也没锁，还是小人给掩上的。”</p>
+
+        <p>沈砚翻开店簿，指尖点在三日前那一行：“林三，一人，清净房一间。”他又往后翻了一页，“昨夜初更末出，二更初过回。记得倒清楚。”</p>
+
+        <p>店主苦着脸：“小店客人不多，这等半夜进出的，小人自然记得。”</p>
+
+        <p>少君坐在椅上，一时没说话。沈砚合上店簿：“少东家不是说，今早卯初得信，辰初从慈溪动身么？”</p>
+
+        <p>少君的喉结滚了一下，低声道：“我是怕爹骂，在城东住了三日，没去慈溪。”</p>
+
+        <p>“卯初出门，去了哪里？”</p>
+
+        <p>“去问船。”</p>
+
+        <p>“问了船，为何未初才进庄？”</p>
+
+        <p>“……在城外走了半日，不敢回。”</p>
+
+        <p>“那三日前卯正，你出南门，伴当往慈溪去了。你折回城东，为什么不回家？”</p>
+
+        <p>“走到半路，心里烦，不想去慈溪，也不想回家。我打发伴当先往慈溪，说随后就到，自己折回城东住下。”</p>
+
+        <p>“住了三日，靠什么度日？”</p>
+
+        <p>“身边有几贯钱。”</p>
+
+        <p>“伴当不知道你住在城东？”</p>
+
+        <p>“不知道。”</p>
+
+        <p>“那昨夜初更末，你出客店，去了哪里？”</p>
+
+        <p>少君垂下眼：“沿河走走。”</p>
+
+        <p>“走了半个更次，从初更末走到二更初过，鞋袜都湿透了，就只是沿河走走？”</p>
+
+        <p>“沿河走。”少君抬起头，声音反而稳了些，“县尉若疑我，何不直说？”</p>
+
+        <p>“沿河哪一段？”</p>
+
+        <p>“东门码头往下。”</p>
+
+        <p>“码头往下，过东夹巷后街，再往北就是林家后墙。”沈砚看着他，“你走到哪里回头？”</p>
+
+        <p>少君把脸偏开半寸：“没走到。雨大，记不清了。”</p>
+
+        <p>“你进庄时，鞋帮上沾的是河埠细沙。”沈砚没移开眼，“昨夜回店，鞋袜湿透，前襟也湿了一片。你沿河走，到底走到了哪里？”</p>
+
+        <p>“只到东夹巷中段。”</p>
+
+        <p>“东夹巷中段离彩帛庄的匠门几步？”</p>
+
+        <p>少君一怔：“我没进去。”</p>
+
+        <p>“我问你几步。”</p>
+
+        <p>“……五六步。”</p>
+
+        <p>“知道是五六步，倒像走过。”</p>
+
+        <p>少君嘴唇抿紧，没有接话。沈砚看了他片刻，没有往下追，只把店簿推到案角。从客店到彩帛庄，来回正好半个更次；若要进书房杀人、悬尸、闩门，却不够。少君瞒下的，偏正是这半个更次。</p>
+
+        <p>门外廊下，魏烈正守在那里，楼茂站在檐柱边，两名差役一左一右看着。沈砚走出帐室，站在坊院阶前，声音不高，却让檐下的人都听清了：“申初，坊院设案。庄上的人，一个不许放走。少东家也来。”</p>
+
+        <p>少君跟出来，站在廊下，嘴唇动了动，终究没再说话。沈砚看他一眼：“少东家先回灵前。申初再把昨夜走的路，当众说一遍。”</p>
+
+        <p>少君转身走了。走到天井口，他忽然停了一步，回头望了一眼帐室这边，正撞上沈砚的目光，很快低下头去。坊院里一时静下来，只有檐水落入水缸的轻响。楼茂靠在檐柱上，垂着眼。方才“初更末”“二更初过”几句话落进他耳里，他拢在袖里的手慢慢攥紧，又松开。他抬眼往内宅那边看了看，嘴角动了动，没出声。他低头看着自己右手虎口那道厚茧，把手往袖里缩了缩。</p>
+
+        <p>沈砚转头对魏烈道：“把楼茂看好，别让他与旁人说话。”</p>
+
+        <p>魏烈应了声。楼茂眼皮轻轻一跳。</p>
+
+        <p>天边又压过一团灰云，雨点落下来，打在坊院夯土上，洇出一片深色。</p>
+      </article>
+
+      <!-- ============ 第五章 ============ -->
+      <article class="chapter" id="ch5">
+        <div class="ch-head">
+          <div class="chn">第五章</div>
+          <h2>左手</h2>
+        </div>
+
+        <p>申初，雨点落了一阵，又渐渐歇了。云层裂开一道缝，漏下一线淡白天光，照得坊院夯土地面发潮。张二呈上南门税铺的记档，又呈上一截下游捞起的素绸，绸边沾着药渣。慈溪问函仍未回。吴先生仍闹着告假，被魏烈挡在坊院，脸色灰败，没敢再争。</p>
+
+        <p>庄里二进坊院站满了人。周衡居中站在坊门阶下，魏烈带两名弓手守在饭堂檐下；管帐的、伙计、染工一排站在滴水檐前。林少君立在廊下，青衫外罩着素麻孝衫，脸白得没有血色。沈砚立在案侧，一夜半日攒下的痕迹，被他一件一件摆上案。</p>
+
+        <p>坊院当中设案，几样物证各用白帕衬着：断闩两截并排搁着；旁边一盘细麻绳，绳身还沾着梁灰；那一角麻纸压在镇纸下，“雍”字墨色沉黑；另有一只空茶盏、一只茶罐、一只折皱的空纸包、几张写了字的废纸、一小轴棉线、一截沾药的素绸，还有一双齿缝嵌泥的旧木屐。</p>
+
+        <p>“先说这密室。”沈砚语气平常，坊院里却听得清楚，“断闩右端这道细线磨痕，是细棉线勒出来的。”</p>
+
+        <p>他把断闩翻了个面，手指顺着那道浅痕抹过去：“书房两扇内开格子门，西扇固定，只开东扇。西扇近中缝钉着竖长方木托座，座心横凿一槽；短闩两端粗凸、中段削薄，穿在槽里退不出，只能横滑。东扇对正槽口，另钉承闩座。凶手行凶后把短闩往西抽回大半，拿棉线兜住闩尾，线头从门底半指宽的旧缝引到门外；带上门，立在石阶上慢慢一收，闩便顺着槽往东滑，东端‘咔’地嵌进承闩槽。再斜着一扯，活套滑脱，线整条抽走。门槛上两道新磨痕，就是线拖过石面勒出来的。”</p>
+
+        <p>人群里一阵低哗。周衡往前半步：“那凶器呢？屋里不见凶器。”</p>
+
+        <p>“勒人的是一段杭绸带。”沈砚朝北边后院书房那头一抬下巴，“晾晒场西头裁剩的杭绸边角，揉细了塞得进泄水孔；行凶后送入后街明沟，顺水漂走，孔内栅板上卡着的绸丝就是这么留下的。挂梁的是另一根细麻绳，庄里晾布用的，随处可见；真正勒死人的，是这条绸带。”他看了一眼案上那截素绸，“下游捞回来的这截，绸边有裁口，沾着药渣，和孔里夹出的丝是一路。”</p>
+
+        <p>他又补了一句：“这机关我今早试过，线一收，闩头便进槽，回回都成。那一夜，他是算准了才动的手。”</p>
+
+        <p>檐下有人低声道：“说了这半日，连个人影都没有。”魏烈手按刀柄，目光扫过众人，没有作声。沈砚把断闩搁回案上，木闩磕着案面，轻轻一响。</p>
+
+        <p>“茶里的草药、颈上两道沟、死期在二更前后，早间都录进验状，不必再念。那时刘婆已回房，坊门早闩。午间补验，又认出两腋的布带印、胸前的铜钩圆印，早间初验只当是衣裳褶。”沈砚顿了顿，目光扫过檐下，“下手的人惯用左手。”</p>
+
+        <p>满院静了一瞬。张二低声道：“县尉，阿福是左撇子。”几十道目光不约而同落在阿福身上。少君也侧过脸看了一眼，眉头轻轻一动。沈砚没拦，只把案上一只空茶盏往檐下推了推。</p>
+
+        <p>张两会意，取过那只空茶盏，走到阿福跟前：“你昨夜送茶，是怎么端的？照原样来一遍。”</p>
+
+        <p>阿福没伸手，眼珠在盏子和沈砚脸上来回转了两转，才慢慢抬起手：左手先出来，五指扣住盏沿，右手虚虚托在盏底。满院目光一齐落在那只手上，静得听得见晾布架上的布角响。阿福自己也觉出来了，手在半空停住，才把盏子搁回案角。</p>
+
+        <p>“县尉，小的只送了茶。”阿福嗓子发紧，江北口音压不住，“小的只送到书房门口，别的一概不知。”他把手缩回袖里，喉头咽了一下，“小的左手劲儿大，右手怕抖，洒了东家的茶。”</p>
+
+        <p>人群里有人接了一句：“左手，江北口音，虎口还有茧……可不就是他？”魏烈手按刀柄，只等沈砚一句话。</p>
+
+        <p>沈砚看了阿福片刻，叫张二把他床头起出的棉线与闩尾断线并在一处。两段线粗细相同，捻向却相反，颜色也一深一浅。“这不是你的线。”同铺的寿儿也问过了：阿福回房便睡，夜里没起身。沈砚道：“他左手是真的，送茶也是真的；可药末拌在罐底，他只取表面一撮冲水；勒闩的线也不是他的。左手能看出一个左撇子，看不出一桩命案。”</p>
+
+        <p>周衡眉头微蹙：“左手就能定他？”沈砚道：“定不了。”他转过身，看向檐下站着的那个人：“楼掌铺，你也来试一回。”</p>
+
+        <p>楼茂肩头一紧，随即笑道：“小的右撇子，满庄皆知。”他伸出右手，五指张开，还特意在众人面前晃了晃。</p>
+
+        <p>沈砚没理会，从案上拿起一段棉线，递过去，又指了指木闩上那个活套：“照收铺落闩的手势，把线头穿过活套，拉紧。”</p>
+
+        <p>楼茂接过线，右手捏住线头，左手却先伸出去扣住木闩，绕了小半圈；他心里一急，忙把线换到右手，低头再绕。换了右手，线头绕了三回，套口还是反的，越抽越死。檐下没人说话，只有雨后的风把晾布架吹得轻响。他把线往案上一搁，强笑道：“这线细，小的粗手粗脚，绕不来。”沈砚道：“你柜台上日日扎绸包，用的就是这种细线。”楼茂的笑意僵在脸上。</p>
+
+        <p>“你平日递布、算帐、包绸，都用右手，是三年里做给铺里人看的。”沈砚道，“急了，要藏了，先出来的还是左手。宽痕左深右浅，勒人的是左手；门闩上那个活套，也是左手顺手套上去的。你右手虎口那道长条茧，不像量布磨的。”</p>
+
+        <p>檐下有人低声道：“楼掌铺算帐递布，确没见他使过左手。”另一人接：“左手托盏算不算？”声音不大，楼茂却听见了，喉头动了动，额上沁出汗，挤出一笑：“小的左手只是顺手，改不过来。昨夜小的初更就回家了，邻舍都看见的。”</p>
+
+        <p>“邻舍只看见你初更回家，谁看见你后半夜没出门？”沈砚问，“你家后门临窄巷，木屐就塞在床下，齿缝里的黄泥还没干。匠门槛外那片新泥、两道屐齿印，颜色、宽窄都对得上。泥里那半截新断的草茎，是后院阶前才有的，正街没有。”</p>
+
+        <p>魏烈把木屐提起来，当众翻过齿底。泥色黄中带褐，与匠门口新蹭的那点泥分毫不差。楼茂的眼皮跳了跳。</p>
+
+        <p>楼茂定了一定，忽然抬手指向阿福：“县尉既说左手，阿福也是左手！他送茶，他住伙计房，夜里谁见他几时睡的？小的初更回家，邻舍都看见；他一个跑堂的，后半夜出了门又谁瞧见？”</p>
+
+        <p>檐下嗡嗡声起。有人点头，有人偷眼去瞟阿福。阿福脸涨得通红，嘴唇动了动，只憋出一句：“小的没有……”周衡眉头微蹙，目光落在沈砚脸上，没有开口。少君立在廊下，听见这一句，抬眼看了看楼茂，又看了看阿福，嘴唇抿紧了。</p>
+
+        <p>沈砚没有立刻答。他把案上那轴棉线拿起来，在指间转了转，目光从阿福那双粗糙的手，落到楼茂摊在案边的右手上。</p>
+
+        <p>“阿福的线对不上。”沈砚道，“寿儿证他回房就睡；药末拌在东家茶罐里，他碰不到罐底。”</p>
+
+        <p>“那纸包里的药末，练字纸上的东家名讳、半个‘雍’字，是从你柜台抽屉里起出来的；那卷‘江宁徐寄’的旧帐，压在书房西壁帐册柜底，你夜里翻的、要取走的，正是它。”沈砚把物证一件件点过去，“仿页的笔锋和残纸上那个‘雍’字是一路；抽屉里那轴棉线也与闩尾断线并在一处，粗细、颜色、捻向都对得上；陈作头从死者指甲里挑出的青布丝，也在廊下与你身上这件长衫比过，颜色、粗细都对得上。”</p>
+
+        <p>楼茂低头看了看自己的袖口，那截青布在风里轻轻抖着。他还想张口，沈砚却没再问旧帐，只把那段棉线重新递过去：“再用左手收一回。”</p>
+
+        <p>楼茂右手一僵：“小的右手使惯了——”</p>
+
+        <p>“你方才左手那一绕，套口是正的。”沈砚声音不高，“再收一回。”</p>
+
+        <p>楼茂的手停在半空。半晌，他左手慢慢伸出去，拇指一扣，小指一勾，线头在活套上一绕一抽，结成了。那手势熟得不像收铺落闩，像在船头收缆。他自己也僵住，猛地换右手去扯，线已经勒进掌心。</p>
+
+        <p>沈砚盯着那只手，又看了看他右手虎口的硬茧，忽然不说话了。檐下静得只剩风把布角吹得轻响。旧帐封皮上“江宁徐寄”四个字、方才那一绕、他压不住的江北口音，几处原本散着的痕迹，忽然并到一处。</p>
+
+        <p>“你入庄三年，说自己是本厢坊人，可坊里老户只记得你三年前搬来。”沈砚盯着他，“你右手虎口那道茧，是早年撑篙拉缆磨出来的。江北口音，你平日也压着。三年前城郊吊死的那个粮商，也是江宁来的。”院角有风穿过，晾布架上的布角啪地一响。楼茂的手还悬在半空，指尖缠着那截棉线，忘了放下。</p>
+
+        <p>他问得很轻：“三年前，你在哪条船上？”</p>
+
+        <p>话音落下，楼茂攥在袖里的手紧了一紧，脚下像钉住了，没有立刻答。旁人都屏了气。</p>
+
+        <p>“小的没上过船。县尉说的这些，都是猜的。”他仰起脸，嗓子已经哑了，话还咬得很死。</p>
+
+        <p>“猜？”沈砚转过身，面向满院的人，“那我替你把昨夜的路说一遍。你初更当众回家，是做给邻舍看的；换了木屐从东夹巷匠门回来，趁坊门没闩，溜进西厢。二更初刘婆落了闩，你穿正房到后院，在书房檐下脱屐擦脚，进书房，从后勒了东家，挂梁，布带兜腋，铜钩扣绳，放倒方凳。伸手扯案上那页旧帐，碰歪茶碗，撕下大半，湿纸揣进怀里，帐册塞回柜底；绸带塞进泄水孔，拉线闩门，退回西厢。卯初趁乱出匠门，回家换鞋，再到正门开铺。”</p>
+
+        <p>“小的初更便回了家，后半夜没出过门！”楼茂脸皮一抽，声音陡然拔高，“左邻右舍都看着小的进的院门。屐是旧的，泥是前几日踩的；书房里只有布鞋印，许是东家自己的，许是旁人踩的。左手是幼时绕绳的习气，改不干净；右手绕三回是手生，左手一回套正，兴许是凑巧。县尉凭一根线，就要定小的杀人的罪？”</p>
+
+        <p>“邻舍只证你初更回家，证不了你后半夜不出门。”沈砚道，“廊下泥屐当众对过，你赖不过。书房青石板上只有死者的布鞋印，连半个屐齿印也没有；你若没在檐下脱屐换鞋，那两道新泥早该一路踩到案前。再说这根线：你做了三年右撇子，收铺落闩也用了三年右手，怎么偏在这根线上，左手一碰就顺，一绕就成？”</p>
+
+        <p>楼茂听到这里，忽然停住。他的目光扫过案上那角残纸，扫过檐下的林少君，喉结滚了一下，猛地抬手朝少君一指：“县尉查得这样细，怎么偏偏漏了少东家？”</p>
+
+        <p>满院一静。少君站在廊下，青衫下摆被风掀了一下，手里攥着孝衫衣角，没有动。</p>
+
+        <p>“昨夜初更末，少东家从匠门进庄，进的正是书房。”楼茂声音越拔越高，“县尉自己问出来的：他在城东客店住了三日，初更末出，二更初过才回。他拿碗压纸——那碗是他碰倒的！他走时东家还站着，他一走，东家就吊在梁上。县尉不问他，只问小的？”</p>
+
+        <p>檐下嗡嗡声又起。有人扭头去看少君，有人低声吸了口气。周衡的眉头皱紧，目光在少君与楼茂之间来回一转。</p>
+
+        <p>少君往前走了两步，站在案前。他的脸还是白的，声音却不抖：“碗是我压的。”</p>
+
+        <p>坊院里静得只剩檐水滴在石阶上的声音。少君抬起头，看着案上那角残纸：“昨夜初更末，我从匠门进庄，到书房劝爹。近半月帐上几笔流水对不拢，爹疑心有人动手脚，不肯报官，要自己查清。我怕他半夜里查出祸事，想劝他先压一压，等天亮再商量。爹不听，骂我‘滚’。”他声音低下去，“我右手拿碗，压在‘雍’字那页纸角上。爹站在案后，扶着案沿，还骂。我走时碗正，纸角还压在碗下。我没有扯纸，也没有拿帐。”</p>
+
+        <p>“你为何瞒到如今？”周衡问。</p>
+
+        <p>少君低下头：“我怕说了，就成了我害死爹。”</p>
+
+        <p>沈砚没有立刻看楼茂，只问少君：“你进屋时，东家站着？”</p>
+
+        <p>“站着。”</p>
+
+        <p>“走时呢？”</p>
+
+        <p>“也站着。骂我滚。”</p>
+
+        <p>“碗呢？”</p>
+
+        <p>“碗正，纸角压在碗下。”</p>
+
+        <p>“你碰过那页纸么？”</p>
+
+        <p>“没有。我只压了碗。”</p>
+
+        <p>沈砚这才转向楼茂：“你方才说，少东家走时东家还站着，他一走，东家就吊死了。可验状录的死期，是二更中前后；少东家二更初过已回客店。从客店到彩帛庄，来回半个更次；他若杀人、悬尸、闩门，这点功夫不够。”</p>
+
+        <p>“少东家右手压纸，你左手勒颈。宽痕左深右浅，你方才左手收缆那个结，满院都看见了。”沈砚又指案上那角残纸，“少东家走时碗正，纸角压在碗下；若他取页，何必把碗底这一角留下？你扯页碰翻茶碗，湿纸撕下大半，碗底黏了这一角，你只当泡烂边角，没细看。那大半页，你藏在哪儿？”</p>
+
+        <p>楼茂张了张嘴，没说出话。方才那点强撑的硬气像被抽空了，他双膝一软，扶住案沿，低下头去。半晌，才哑着嗓子道：“那卷帐……确是有人叫小的来取的。小的自小在船上做小厮，爹娘没给起过大名；后来有人寻上小的，给小的起了‘楼茂’这个名，叫小的三年前混进庄里，只盯着东家。”话到此，他把牙关咬死，再不肯往下说。</p>
+
+        <p>至于所托之人是谁、旧事根由何在，他咬死不肯多说。周衡命魏烈把楼茂押解回县衙收押，庄上众人不许乱走。楼茂被押到坊门口，回头看了一眼案上那截素绸，嘴唇动了动，没再开口。</p>
+
+        <p>人散后，坊院里只剩墙根一片湿痕。周衡松了口气：“好，这桩案子总算有了着落。”他压低声音，“对外只说掌铺谋财害主、已拿获归案；冤鬼、旧案的闲话先压住。秋税还没收齐，商市正忙，别叫街坊人心惶惶。”他略一沉吟，看沈砚一眼，“卷宗照实整理，定了谳便申详州里。该查的，你只管查，别自己扛着。”沈砚拱手应了一声。当日酉正，县衙大堂点灯。周衡坐厅录供，沈砚侧坐，李墨录状；楼茂画押，押回县狱。</p>
+      </article>
+
+      <!-- ============ 第六章 ============ -->
+      <article class="chapter" id="ch6">
+        <div class="ch-head">
+          <div class="chn">第六章</div>
+          <h2>一碗汤饼</h2>
+        </div>
+
+        <p>承平七年，秋，八月廿九。雨住了三日，天还没晴透，云薄得像一层旧棉絮，日头隔在灰白后头，落在衙署后廨的瓦上，不暖，只亮。檐下青砖还没干透，砖缝里留着一点未散的潮气。</p>
+
+        <p>沈砚把四摞案卷摊在廊下，按日、按时辰、按物证序号，一摞一摞排开，边角抿得平直。他晒的不是纸，是纸里的潮气——彩帛庄那一夜的水痕。</p>
+
+        <p>李墨蹲在门槛上抄录副本，笔尖走了几行，停住了，抬头看沈砚。沈砚不言语，把那页纸抽走，另递一张新的。李墨接过，叹一口气，从头写。写到第三行，又错了一个“縢”字，这回他自己把纸抽了，抽得颇用力。</p>
+
+        <p>“县尉，”他小声问，“这一卷抄到第几遍了？”</p>
+
+        <p>“第三遍。”</p>
+
+        <p>“那……”</p>
+
+        <p>“第四遍也一样。”沈砚把晒好的卷子摞起来，压上铜镇纸，指头沿纸边抹过去，抹到平齐才住手。</p>
+
+        <p>李墨把界尺压上去，一行一行挪着写，写得极慢。沈砚从廊下踱过来，俯身看了看，指头点在他墨色最淡的一处：“这半行是蘸了隔夜墨。”李墨低头看，果然发灰，脸一红，把整页又抽了。</p>
+
+        <p>“县尉，”他忍不住，“街上都说这案子是阴差做的，您信么？”</p>
+
+        <p>“我信纸上有字，地上有痕。”沈砚把镇纸挪回原位，“阴差若真来过，总得留个脚印。”</p>
+
+        <p>话音没落，张二从院门口进来，手里托着一封拆了口的公文：“县尉，慈溪回函到了。”沈砚接过，抽出内页。慈溪县衙查过县前一带客店，并无“吉祥店”；店簿里也没有林姓的年轻客商。回函写得简短，只说已挨家问过。沈砚看了片刻，折好，夹进卷宗。</p>
+
+        <p>张二又道：“少东家在院外，说想见县尉，补一张呈状。”沈砚道：“让他进来。”</p>
+
+        <p>林少君进来时，仍穿着那身素麻孝衫，人比前日又瘦了一圈。他双手递上一张纸，字写得端正：“前日所说，怕有遗漏，今日补个纸面。三日前出南门，折回城东临河客店，化名林三住下；初更末进庄，二更初过回店；进书房压纸，爹骂我滚。都是我自己的事，与旁人无干。”</p>
+
+        <p>沈砚看完，放在案角：“慈溪回函也到了。县前没有吉祥店。”少君垂着眼：“我原没去慈溪。”沈砚问：“你走时，碗正？”少君道：“正。纸角压在碗下。”沈砚又问：“东家站着？”少君声音低了些：“站着，手扶着案沿，骂我滚。”院角的晾衣绳被风一扯，少君肩头轻轻一缩。</p>
+
+        <p>沈砚没再问，把呈状收进卷宗：“回去给亡父上香吧。”少君走到院门口，又停住，回头问：“县尉，我爹那角纸，上头只一个‘雍’字？”沈砚道：“只一个。”少君嘴唇动了动，像要说什么，终究低下头去了。</p>
+
+        <p>少君走后，沈砚把物证匣打开，取出那角残纸，衬在白帕上。纸角厚韧，帘纹细密，不像寻常麻纸。他走到廊外，对着天光一照，纸背隐隐透出几道极细的暗纹，像另一层更薄的纸压在里头；用指甲在边口轻轻一挑，两层却纹丝不动。他把残纸翻过来，又翻回去，墨色沉黑的那个“雍”字，正压在暗纹上。</p>
+
+        <p>张二在院门口探进半个脑袋：“县尉，周明府请去后堂吃酒，彩帛庄的案子了了，该松一松。明府说午间开席，一定要来，夫人也备了菜。”沈砚把残纸收回匣中，压好：“知道了。”</p>
+
+        <p>出门前他换了一件洗得发白的青布衫，在阶石上蹭了两下鞋底，蹭掉泥；又伸手把衣襟上的褶子抚平，抚了三回才住手。天已不落雨，他还是把伞带上了，横竖带着也不碍事——他这么对自己说。</p>
+
+        <p>正街街市正热。汤饼摊的锅气白腾腾地往上冒，挨着卖炊饼的炉子，葱味、油味、柴烟味搅作一处。卖花的婆子把一篮木樨搁在脚边，香气直往人鼻子里钻，压过满街油气。卖鱼的把木盆往地上一墩，水花溅开，几条鲫鱼在盆底翻身。孩子追着一只滚落的胡饼跑，被巡铺的差役拎回来，塞还他娘。</p>
+
+        <p>巡铺的灯笼还挂在巷口没摘，纸罩被夜露打得塌了角，灯芯早灭了，风一吹，灯笼轻轻撞柱，“笃、笃”。卖炭的推着独轮车过来，车轮在青石上碾出细响，炭屑撒了一路，乌黑零碎。</p>
+
+        <p>瓦舍前的茶肆里，说浑话的嗓门拔得极高，隔着两条巷也能听见：“——那阴差一抬手，东家的魂就从脸上给揭下来了，薄薄一片，跟揭一张窗纸似的！”满座哄然叫好，有人拍板，有人吹口哨。沈砚从巷口过，脚步没停，眉头先皱了一皱。</p>
+
+        <p>他在汤饼摊前站定，先看桌面。桌上浮着一层油光，他把素帕抖开，擦出一块干净地方，才把袖子掖好坐下。摊主认得他，抓一把葱撒上，说官人上回多给的散钱还没找。沈砚说不必找，把葱一根一根拨到碗边，码成一小撮，才开始吃。旁边有人问价，摊主头也不抬：“三文一碗，老汤。”</p>
+
+        <p>摊主絮絮地说那桩案子：正街的彩帛庄，三个阴差抬一顶青轿，半夜打后街进来，把东家的魂按在脸上带走了；如今满城都传，香烛铺的纸钱卖断了三回，纸轿糊了十七顶。</p>
+
+        <p>沈砚咽下一口汤饼，问：“三个阴差，抬一顶轿，走一条巷——谁看见的？”</p>
+
+        <p>摊主一愣：“都这么说。”</p>
+
+        <p>“都这么说，就是没人看见。”</p>
+
+        <p>摊主想了想，把勺子往锅里一搁：“那大概……是两个。”</p>
+
+        <p>摊主收拾着邻桌的碗，忽然问：“官人今日不验尸么？”</p>
+
+        <p>“今日休半日。”</p>
+
+        <p>“那敢情好。”摊主把抹布一甩，“我这儿一天到晚听人讲那案子，讲得比说书的还热闹。官人你倒好，坐在这儿吃面。”</p>
+
+        <p>“面是要吃的。”</p>
+
+        <p>沈砚“嗯”了一声，低头吃面。汤是老汤，面上浮着几星油花，他数了数，没数清，也就不数了。</p>
+
+        <p>到衙时后堂已摆好。蟹是时令，蒸得通红，堆在一只白瓷大盘里；鲈鱼一尾，葱段铺得匀净，厨下另养着两尾活鲈鱼；酒两壶，烫在铜注子里；另有几样腌菜，一碟姜丝。周衡坐上首，见他进来先起身，亲自斟了一盏，说伯清来了，坐。</p>
+
+        <p>酒过两巡，周衡说起考课：这案子办得利落，申详报上去，面上好看。说着又叹一口气，监司秋后要下来点检，他这几日“睡觉都轻”。魏烈在旁接了一句：“明府睡觉轻，是夫人夜里查私房钱。”满桌一静，李墨把酒斟到桌沿上，慌忙用袖子去擦；周衡重重搁了酒盏，把话岔到漕船上。</p>
+
+        <p>周衡又补一句：“这案子，本官不过居中调度，功劳都在伯清身上。”说得极稳，说完自己先往屏门那侧瞟了一眼。屏门后头有人轻轻笑了一声。周衡把官帽正了正，声音低了两分：“夜里回去，把那两尾鲈鱼养着，明日还要献与州里。”</p>
+
+        <p>酒过三巡，周衡又想起一桩，压低声音：“吴先生那几张当票，你得空去质库问一声，别叫他拿死人的帐赖亏空。”沈砚应下。</p>
+
+        <p>魏烈不甘心，转说自己这几日的功：带弓手巡夜，追一道翻墙黑影，追了三条巷，灯笼烧了两只，一个弓手跑掉鞋，才在赌坊后门堵住两个输光了的浮客。一盘问，两人说是躲赌债，夜里翻墙抄近路，被巡铺吆喝一声，撒腿就跑。</p>
+
+        <p>“翻墙做什么？”周衡问。</p>
+
+        <p>“说是抄近路。”魏烈答得干脆，“抄到一半才想起，那墙后头是条死巷。”</p>
+
+        <p>沈砚夹一箸蟹，问：“那你追什么？”</p>
+
+        <p>“他见我们就跑。”</p>
+
+        <p>“赌债还了么？”</p>
+
+        <p>魏烈一愣，改口：“没问。”</p>
+
+        <p>沈砚“嗯”了一声，说：“跑的人未必是贼，追的人总得问清。”魏烈挠头半晌，说那我明日把两个都放了。周衡在旁听着，脸上似笑非笑，终究没说什么。</p>
+
+        <p>陈七坐在末席，一直没怎么动筷。散席时他拉住沈砚的袖子，压低声音说：验了三回尸，嘴里发苦，想讨一口甜的。沈砚从袖里摸出一小包蜜煎递他，又添一句：“嫂夫人问起，只说在衙里核卷。”</p>
+
+        <p>陈七把蜜煎揣进怀里，说那自然；走了两步又回头：“县尉，你袖子里怎么老有甜的？”</p>
+
+        <p>“备着。”</p>
+
+        <p>陈七“哦”了一声，显然不信，抱着袖子走了。</p>
+
+        <p>席将散，周衡送他到廊下，忽然凑近些，说内人讲，沈县尉二十八了，该成个家；她娘家那边，有个……话没说完，沈砚道“下官还要回衙核卷”，一拱手转身便走。周衡在后头“哎”了两声，没留住。</p>
+
+        <p>周宅仆妇追出来，捧一碟蟹黄，说夫人讲的，这碟给沈县尉带回去，“明府的话，明日再说”。沈砚接了碟子，道一声谢夫人，走得比来时快。</p>
+
+        <p>散席出门，陈七刚跨过院门，就被一个挎着竹篮的妇人截住。那是他媳妇，嗓门不高，问得却准：“又核卷？”</p>
+
+        <p>陈七把袖子往身后一背：“核卷。”</p>
+
+        <p>“核到蟹壳堆里去了？”</p>
+
+        <p>沈砚从旁走过，脚步不停，只把手里的蟹黄碟子往前提了提，算是打了个招呼。陈七在后头低声叫苦，他媳妇把竹篮换了只手，扯着他袖子，两人往巷口去了。</p>
+
+        <p>出了后堂，日头已偏西。他绕到衙前街书铺看笔。铺子里墨香混着旧纸味，柜上一排笔，他挑了一枝兼毫，就着窗光试锋，笔尖在掌心转半圈，收得住，付了钱，用纸卷好，系一道麻线。</p>
+
+        <p>再往前是古玩摊。旧砚、铜钱、几块看不出名目的石头，摊角压着一张拓片，纸色发黄，上头一团纹路盘着，像水涡，又像结。沈砚停下问来历，摊主说不清，只说是乡下收上来的，“要问，得问拾遗阁的林主事——那娘子识货，就是不认路，上回在自家巷口走反了，绕了半条街才回来”。</p>
+
+        <p>“哪位娘子？”</p>
+
+        <p>“拾遗阁的林主事。看了一眼就说‘纹不对’，也没说哪儿不对，付了茶钱便走。”</p>
+
+        <p>沈砚问价，摊主伸出三根指头；他还到两根，摊主摇头，把拓片往回抽了抽，说这价已是本钱。张二从街口跑来，说魏节级寻他有事。沈砚从袖里数出三十文，搁在摊板上，把拓片卷起，摊主又说“官人爽快”。他临走又回头望了望那团纹路。</p>
+
+        <p>回衙路上经过苏三娘的香烛铺。铺里挤着人，纸钱、纸马、纸糊的青轿摆了一柜台。苏三娘在柜后收钱，扬手道：“县尉，托你的福，这几日生意好过一年。”沈砚道：“托阴差的福。”她笑得直不起腰：“阴差也要盘缠哪。”再过去是质库，门口排着当冬衣的队伍。沈砚挤到柜前，问吴先生那几张当票。朝奉翻底簿，说不过一副钗环、一件旧绸袍，早过了赎期。他记下，没再多问。</p>
+
+        <p>回到廨舍，天已擦黑。他把新笔搁进笔筒，笔筒原有三枝，他把四枝按长短排齐，锋都朝上。案上端砚洗净，倒扣着晾；窗纸透进街上一线灯影，风一过，灯影晃了晃。</p>
+
+        <p>他在盆里洗了三遍手。第一遍洗墨，第二遍洗蟹腥，第三遍自己也说不清洗什么，洗完把盆沿擦干，帕子搭在架子上，四角对齐。</p>
+
+        <p>隔壁院里有妇人骂孩子，说又把鞋踢到墙外去了；孩子回嘴，说那是风吹的。骂声、笑声、关门声，一层一层落到夜里。</p>
+
+        <p>他从床下拖出那只旧木箱，箱底压着一叠信。信皮上写着江宁里巷，字迹端正，边角磨得起了毛。他抽出一封，看了看封皮上的字，拇指在落款处摩挲了一下，又放回去，把箱盖合上，压平。</p>
+
+        <p>他把那张拓片掏出来，铺在案上，就灯看那团纹路。纸边早已磨得发毛，细看了好一阵，没看出名目，仍旧折起，搁在那半块旧墨旁边。</p>
+
+        <p>更鼓从街那头过来，一声一声，不急。夜里他把卷宗封面重写了一遍：题名处原写着“林家彩帛庄密室勒杀案”，墨迹已干；他蘸了新墨，把原题整行划去，另题“雨夜彩帛庄”五字。李墨捧着一摞抄好的卷宗进来，见他重写封面，问为何改。他说：“卷宗题名，写时、写地，不写事主姓。姓写在尸格上就够了。”李墨哦了一声，把旧封面折起，收进旧纸筐。</p>
+
+        <p>他坐在案前，拿起新笔，在废纸上写了一个“隙”字。墨色匀，锋也收得住。写完搁笔端详片刻，把纸折起，压在镇纸下。</p>
+
+        <p>他把拓片又抽出来，和“雍”字摹本并排压在灯下。两样东西一新一旧，纸色、墨色都不相干。他又从物证匣里取出那角原纸，对着灯看。纸背的暗纹在灯下浮了一浮，细细盘着，像水涡，又像结。他心里一动，再把拓片凑过去，两样纹路并在一处看，又觉得不尽相同；摊主那句话却在耳边转：拾遗阁林主事看了一眼，只说“纹不对”。他伸手把灯芯拨亮些，盯着那团盘着的纹路，半晌，把拓片收进袖中。明日得去一趟拾遗阁。</p>
+
+        <p>院门忽然被人急促拍响。张二的声音隔着门板传进来，带着喘：“县尉！城北永济义庄出事了！”</p>
+
+        <p>沈砚一把抓过外衫推门。夜风卷着湿气扑进来，远处更鼓正敲到一半。</p>
+      </article>
+    </main>
+
+    <footer>隙中灵 · 小说正文卷　当前版本 1.12.31.01　后续章节与修订均收录于本文件</footer>
+  </div>
+</div>
+
+
+
+<!-- ===== 底部阅读标签栏（点页面出现/再点消失，滑动隐藏） ===== -->
+<div class="reader-dock" id="readerDock" aria-hidden="true">
+  <div class="reader-dock-inner">
+    <section class="dock-panel" id="dockPanel" aria-live="polite">
+      <div class="dock-pane" data-pane="font">
+        <div class="pane-head"><span class="pane-title">字号</span><span class="pane-hint">选择适合阅读的字号</span></div>
+        <div class="fs-options" role="group" aria-label="字号大小">
+          <button class="fs-opt" type="button" data-fs="0" aria-pressed="false"><span class="a">A</span><span class="t">小</span></button>
+          <button class="fs-opt" type="button" data-fs="1" aria-pressed="false"><span class="a">A</span><span class="t">标准</span></button>
+          <button class="fs-opt" type="button" data-fs="2" aria-pressed="false"><span class="a">A</span><span class="t">大</span></button>
+        </div>
+      </div>
+      <div class="dock-pane" data-pane="theme">
+        <div class="pane-head"><span class="pane-title">背景</span><span class="pane-hint">切换纸色与夜读氛围</span></div>
+        <div class="theme-options" role="group" aria-label="阅读背景">
+          <button class="theme-swatch" type="button" data-theme="paper" aria-pressed="false"><span class="theme-dot"></span><span>纸色</span></button>
+          <button class="theme-swatch" type="button" data-theme="sepia" aria-pressed="false"><span class="theme-dot"></span><span>米黄</span></button>
+          <button class="theme-swatch" type="button" data-theme="green" aria-pressed="false"><span class="theme-dot"></span><span>护眼</span></button>
+          <button class="theme-swatch" type="button" data-theme="night" aria-pressed="false"><span class="theme-dot"></span><span>夜读</span></button>
+        </div>
+      </div>
+      <div class="dock-pane dock-pane-read" data-pane="read">
+        <div class="player-head">
+          <div class="player-heading">
+            <div class="player-chapter" id="readChapterName">当前章</div>
+            <div class="player-status" id="readStatus">点击播放，听当前章</div>
+          </div>
+          <button class="player-speed" id="readSpeed" type="button" aria-label="切换播放速度" title="切换播放速度">倍速 1.0×</button>
+        </div>
+        <div class="player-progress" id="readProgressRow" hidden>
+          <button class="player-skip" id="readBack15" type="button" aria-label="后退15秒" title="后退15秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><text x="12" y="14.7" text-anchor="middle">15</text></svg></button>
+          <div class="player-track">
+            <input type="range" id="readProgress" min="0" max="100" value="0" step="0.1" aria-label="朗读进度">
+            <div class="player-times"><span id="readCurrent">0:00</span><span id="readTotal">0:00</span></div>
+          </div>
+          <button class="player-skip" id="readFwd15" type="button" aria-label="前进15秒" title="前进15秒"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="matrix(-1 0 0 1 24 0)"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></g><text x="12" y="14.7" text-anchor="middle">15</text></svg></button>
+        </div>
+        <div class="player-controls">
+          <div class="player-transport">
+            <button class="player-nav" id="readPrev" type="button" aria-label="上一章" title="上一章"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 5.5v13L8.5 12z"/><path d="M5.5 5.5v13"/></svg></button>
+            <button class="player-play" id="readToggle" type="button" aria-label="开始朗读" title="开始朗读"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4v13.2L19.2 12z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13"/></svg></button>
+            <button class="player-nav" id="readNext" type="button" aria-label="下一章" title="下一章"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5v13l10-6.5z"/><path d="M18.5 5.5v13"/></svg></button>
+          </div>
+        </div>
+        <div class="read-note" id="readNote" hidden></div>
+      </div>
+      <div class="dock-pane" data-pane="toc">
+        <div class="pane-head"><span class="pane-title">目录</span><span class="pane-hint">案 01 · 雨夜彩帛庄</span></div>
+        <div class="dock-toc-list" id="dockTocList"></div>
+      </div>
+    </section>
+    <nav class="dock-bar" aria-label="阅读设置">
+      <button class="dock-tab" type="button" data-pane="toc" aria-expanded="false" aria-label="小说目录" title="目录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="dock-tab" type="button" data-pane="theme" aria-expanded="false" aria-label="阅读背景" title="背景">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <button class="dock-tab" type="button" data-pane="read" aria-expanded="false" aria-label="朗读当前章" title="朗读">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.2 9.4a3.8 3.8 0 0 1 0 5.2"/><path d="M17.9 6.9a7.6 7.6 0 0 1 0 10.2"/></svg>
+      </button>
+      <button class="dock-tab" type="button" data-pane="font" aria-expanded="false" aria-label="字号大小" title="字号">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5 12 4.5l7 15"/><path d="M8 14h8"/></svg>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body=document.body, mq=window.matchMedia('(max-width:820px)');
+  var toggle=document.getElementById('sideToggle'), fab=document.getElementById('fab');
+  function isMobile(){return mq.matches;}
+  var navLinks=document.querySelectorAll('.side-nav a, .mobile-toc a');
+  toggle.addEventListener('click',function(){ if(isMobile()){body.classList.remove('nav-open');} else {body.classList.toggle('nav-collapsed');} });
+  fab.addEventListener('click',function(){ if(isMobile()){body.classList.toggle('nav-open');} else {body.classList.remove('nav-collapsed');} });
+  navLinks.forEach(function(a){ a.addEventListener('click',function(){ if(isMobile()) body.classList.remove('nav-open'); }); });
+  mq.addEventListener('change',function(){ body.classList.remove('nav-collapsed'); try{ loadFs(); }catch(e){ fsIdx=1; } applyFs(); });
+  var volTog=document.getElementById('volTog'), sideNav=document.getElementById('sideNav');
+  if(volTog&&sideNav){ volTog.addEventListener('click',function(){
+    var c=sideNav.classList.toggle('chapters-collapsed');
+    volTog.textContent=c?'展开':'收纳';
+    volTog.setAttribute('aria-expanded',c?'false':'true');
+  }); }
+  var fsLevelsDesktop=[18,20,24], fsLevelsMobile=[16,18,20], fsIdx=1;
+  function fsLevels(){ return isMobile()?fsLevelsMobile:fsLevelsDesktop; }
+  function fsKey(){ return isMobile()?'xl_fs_m':'xl_fs'; }
+  function updateFsUI(){ document.querySelectorAll('.fs-opt').forEach(function(b){ var on=parseInt(b.dataset.fs,10)===fsIdx; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
+  function applyFs(){ var lv=fsLevels(); fsIdx=Math.max(0,Math.min(lv.length-1,fsIdx)); document.documentElement.style.setProperty('--body-size',lv[fsIdx]+'px'); try{ localStorage.setItem(fsKey(),fsIdx); }catch(e){} updateFsUI(); }
+  function setFs(i){ fsIdx=Math.max(0,Math.min(fsLevels().length-1,i)); applyFs(); }
+  function loadFs(){ var s=parseInt(localStorage.getItem(fsKey()),10); fsIdx=isNaN(s)?1:Math.max(0,Math.min(fsLevels().length-1,s)); }
+  function resetFs(){ fsIdx=1; document.documentElement.style.setProperty('--body-size',fsLevels()[1]+'px'); try{ localStorage.removeItem(fsKey()); }catch(e){} updateFsUI(); }
+  try{ loadFs(); }catch(e){ fsIdx=1; }
+  function setCur(id){ document.querySelectorAll('.side-nav a, .mobile-toc a, .dock-toc-list a').forEach(function(a){ a.classList.toggle('cur', a.getAttribute('href')==='#'+id); }); }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) setCur(e.target.id); }); },{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('article.chapter').forEach(function(a){ io.observe(a); });
+  }
+  document.getElementById('fsInc').addEventListener('click',function(){ setFs(fsIdx+1); });
+  document.getElementById('fsDec').addEventListener('click',function(){ setFs(fsIdx-1); });
+  document.getElementById('fsReset').addEventListener('click',function(){ resetFs(); });
+  document.querySelectorAll('.fs-opt').forEach(function(b){ b.addEventListener('click',function(){ setFs(parseInt(b.dataset.fs,10)); }); });
+  applyFs();
+})();
+</script>
+
+<button class="theme-ctl" id="themeBtn" type="button" aria-label="切换纸色与夜读">夜</button>
+<script>
+(function(){
+  var KEY='xzl-theme';
+  var root=document.documentElement;
+  var swatches=document.querySelectorAll('.theme-swatch');
+  var THEMES={
+    paper:{meta:'#F3EDDE',cls:'theme-paper'},
+    sepia:{meta:'#EADFC8',cls:'theme-sepia'},
+    green:{meta:'#DCE8D5',cls:'theme-green'},
+    night:{meta:'#171A1E',cls:'night'}
+  };
+  function normalize(t){ if(t==='light') return 'paper'; if(t==='dark') return 'night'; return THEMES[t]?t:'paper'; }
+  function cur(){ for(var k in THEMES){ if(root.classList.contains(THEMES[k].cls)) return k; } return 'paper'; }
+  function set(t, save){
+    t=normalize(t);
+    Object.keys(THEMES).forEach(function(k){ root.classList.remove(THEMES[k].cls); });
+    root.classList.add(THEMES[t].cls);
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta){ meta.setAttribute('content', THEMES[t].meta); }
+    swatches.forEach(function(btn){ var on=btn.dataset.theme===t; btn.classList.toggle('active',on); btn.setAttribute('aria-pressed',on?'true':'false'); });
+    if(save){ try{ localStorage.setItem(KEY,t); }catch(e){} }
+  }
+  var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
+  set(saved||'paper', false);
+  swatches.forEach(function(btn){ btn.addEventListener('click', function(){ set(btn.dataset.theme, true); }); });
+})();
+</script>
+
+
+<script>
+/* ===== 底部阅读标签栏交互 ===== */
+(function(){
+  var dock=document.getElementById('readerDock');
+  if(!dock) return;
+  var panel=document.getElementById('dockPanel');
+  var tabs=Array.prototype.slice.call(dock.querySelectorAll('.dock-tab'));
+  var panes=Array.prototype.slice.call(dock.querySelectorAll('.dock-pane'));
+  var tocList=document.getElementById('dockTocList');
+  if(tocList){
+    document.querySelectorAll('#sideNav a').forEach(function(a){
+      var link=document.createElement('a');
+      link.href=a.getAttribute('href');
+      var t=a.querySelector('.a-t');
+      link.textContent=(t?t.textContent:a.textContent).trim();
+      if(a.classList.contains('cur')) link.classList.add('cur');
+      tocList.appendChild(link);
+    });
+  }
+  var activePane=null;
+  function hasSelection(){ try{ return !!(window.getSelection && String(window.getSelection()).length); }catch(e){ return false; } }
+  function paintTabs(){
+    tabs.forEach(function(tab){
+      var on=(tab.dataset.pane===activePane) && panel.classList.contains('show');
+      tab.classList.toggle('active',on);
+      tab.setAttribute('aria-expanded',on?'true':'false');
+    });
+  }
+  function closePane(){
+    activePane=null;
+    panel.classList.remove('show','read-mode');
+    panes.forEach(function(p){ p.classList.remove('active'); });
+    paintTabs();
+  }
+  function openPane(name){
+    if(activePane===name && panel.classList.contains('show')){ closePane(); return; }
+    activePane=name;
+    panes.forEach(function(p){ p.classList.toggle('active',p.dataset.pane===name); });
+    panel.classList.toggle('read-mode',name==='read');
+    panel.classList.add('show');
+    paintTabs();
+  }
+  function showDock(){
+    dock.classList.add('show');
+    dock.setAttribute('aria-hidden','false');
+  }
+  function hideDock(){
+    dock.classList.remove('show');
+    dock.setAttribute('aria-hidden','true');
+    closePane();
+  }
+  function toggleDock(){
+    if(dock.classList.contains('show')) hideDock(); else showDock();
+  }
+
+  /* ===== 朗读：优先在线原声（B 低沉纪录女声），无音频章节回退系统语音 ===== */
+  var AUDIO_BASE = './audio/';
+  var readAudio = null;
+  try { readAudio = new Audio(); readAudio.preload = 'metadata'; } catch(e) { readAudio = null; }
+  var audioChapterIds = { ch1: 1, ch2: 1, ch3: 1 };
+  var audioVersion = '';
+  var audioFailed = {};
+  if(window.fetch){
+    fetch(AUDIO_BASE + 'manifest.json', { cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function(data){
+        if(data && Array.isArray(data.chapters)){
+          var next = {};
+          data.chapters.forEach(function(id){ id = String(id); if(/^ch\d+$/.test(id)) next[id] = 1; });
+          audioChapterIds = next;
+          if(data.version) audioVersion = String(data.version);
+          audioFailed = {};
+        }
+      }).catch(function(){});
+  }
+  var synth = window.speechSynthesis;
+  var ttsSupported = !!(synth && window.SpeechSynthesisUtterance);
+  var readState = 'idle';
+  var readEngine = null;
+  var readChunks = [], readIndex = 0, readChapterTitle = '', readChapterId = '', readGen = 0, readCurrent = null, readNotice = '';
+  var readRates = [1, 1.2, 1.5, 2];
+  var readRateIdx = 0;
+  try{ var savedRate = parseFloat(localStorage.getItem('xzl-read-rate')); if(readRates.indexOf(savedRate) >= 0) readRateIdx = readRates.indexOf(savedRate); }catch(e){}
+  function readRate(){ return readRates[readRateIdx]; }
+  var readTab = dock.querySelector('.dock-tab[data-pane="read"]');
+  var readToggle = document.getElementById('readToggle');
+  var readStatus = document.getElementById('readStatus');
+  var readNote = document.getElementById('readNote');
+  var readProgressRow = document.getElementById('readProgressRow');
+  var readProgress = document.getElementById('readProgress');
+  var readChapterName = document.getElementById('readChapterName');
+  var readCurTime = document.getElementById('readCurrent');
+  var readDurTime = document.getElementById('readTotal');
+  var readSpeed = document.getElementById('readSpeed');
+  var readBack15 = document.getElementById('readBack15');
+  var readFwd15 = document.getElementById('readFwd15');
+  var readPrev = document.getElementById('readPrev');
+  var readNext = document.getElementById('readNext');
+
+  function chapterAtViewport(){
+    var list = Array.prototype.slice.call(document.querySelectorAll('article.chapter'));
+    if(!list.length) return null;
+    var cur = list[0], line = window.innerHeight * 0.35;
+    for(var i = 0; i < list.length; i++){
+      if(list[i].getBoundingClientRect().top <= line) cur = list[i];
+    }
+    return cur;
+  }
+  function chapterTitleOf(chapter){
+    var chn = chapter.querySelector('.chn'), titleEl = chapter.querySelector('.ch-head h2');
+    return ((chn ? chn.textContent.trim() : '') + '，' + (titleEl ? titleEl.textContent.trim() : '')).replace(/^，+|，+$/g, '') || '当前章';
+  }
+  function hasAudioChapter(id){ return !!(readAudio && audioChapterIds[id] && !audioFailed[id]); }
+  function fmtTime(sec){
+    if(!isFinite(sec) || sec < 0) return '0:00';
+    var total = Math.floor(sec), m = Math.floor(total / 60), s = total % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function isAudioState(){ return readState === 'loading' || readState === 'audio-playing' || readState === 'audio-paused' || readState === 'audio-ended'; }
+  function isSysState(){ return readState === 'sys-playing' || readState === 'sys-paused' || readState === 'sys-done'; }
+  function isActiveRead(){ return readState === 'loading' || readState === 'audio-playing' || readState === 'audio-paused' || readState === 'sys-playing' || readState === 'sys-paused'; }
+  function splitSpeech(text){
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if(!text) return [];
+    var parts = text.match(/[^。！？!?…；;]+[。！？!?…；;]*[”’」』】）)]*/g) || [text];
+    var chunks = [], buf = '';
+    for(var i = 0; i < parts.length; i++){
+      var p = parts[i].trim();
+      if(!p) continue;
+      if((buf + p).length <= 140){ buf += p; }
+      else {
+        if(buf) chunks.push(buf);
+        while(p.length > 160){ chunks.push(p.slice(0, 160)); p = p.slice(160); }
+        buf = p;
+      }
+    }
+    if(buf) chunks.push(buf);
+    return chunks;
+  }
+  function chapterSpeech(chapter){
+    var parts = [];
+    var title = chapterTitleOf(chapter);
+    if(title) parts.push(title + '。');
+    Array.prototype.slice.call(chapter.querySelectorAll('p')).forEach(function(p){
+      splitSpeech(p.textContent).forEach(function(c){ parts.push(c); });
+    });
+    return { title: title, chunks: parts };
+  }
+  function adjacentChapter(dir){
+    var list=Array.prototype.slice.call(document.querySelectorAll('article.chapter'));
+    var cur=readChapterId ? document.getElementById(readChapterId) : chapterAtViewport();
+    var idx=list.indexOf(cur);
+    if(idx<0) return null;
+    return list[idx+dir] || null;
+  }
+  function applyRate(){
+    if(readSpeed) readSpeed.textContent='倍速 ' + readRate().toFixed(1) + '×';
+    if(readAudio){
+      try{ readAudio.defaultPlaybackRate=readRate(); readAudio.playbackRate=readRate(); }catch(e){}
+    }
+  }
+  function paintProgress(){
+    if(!readProgressRow) return;
+    var show=isAudioState() && readAudio && isFinite(readAudio.duration) && readAudio.duration > 0;
+    readProgressRow.hidden=!show;
+    if(readBack15) readBack15.disabled=!show;
+    if(readFwd15) readFwd15.disabled=!show;
+    if(!show) return;
+    var dur=readAudio.duration;
+    var cur=Math.max(0, Math.min(dur, Number(readAudio.currentTime) || 0));
+    if(readProgress){
+      readProgress.max=dur;
+      if(document.activeElement!==readProgress) readProgress.value=cur;
+      readProgress.style.setProperty('--pct', (dur ? cur / dur * 100 : 0).toFixed(2) + '%');
+    }
+    if(readCurTime) readCurTime.textContent=fmtTime(cur);
+    if(readDurTime) readDurTime.textContent=fmtTime(dur);
+  }
+  function paintRead(){
+    if(!readTab) return;
+    var active=isActiveRead();
+    readTab.classList.toggle('reading', active);
+    var viewCh=readChapterId ? document.getElementById(readChapterId) : chapterAtViewport();
+    if(readChapterName) readChapterName.textContent=readChapterTitle || (viewCh ? chapterTitleOf(viewCh) : '当前章');
+    if(readToggle){
+      readToggle.disabled=(readState==='loading' || readState==='unsupported');
+      readToggle.classList.toggle('playing', readState==='audio-playing' || readState==='sys-playing');
+      readToggle.classList.toggle('loading', readState==='loading');
+      var act=readState==='loading' ? '正在加载' :
+        (readState==='audio-playing' || readState==='sys-playing') ? '暂停' :
+        (readState==='audio-paused' || readState==='sys-paused') ? '继续播放' :
+        (readState==='audio-ended' || readState==='sys-done') ? '再听一遍' :
+        readState==='error' ? '重试' : '开始朗读';
+      readToggle.setAttribute('aria-label', act);
+      readToggle.setAttribute('title', act);
+    }
+    if(readPrev) readPrev.disabled=!adjacentChapter(-1);
+    if(readNext) readNext.disabled=!adjacentChapter(1);
+    if(readStatus){
+      if(readState==='loading') readStatus.textContent='正在加载原声…';
+      else if(readState==='audio-playing') readStatus.textContent='原声朗读 · 在线加载';
+      else if(readState==='audio-paused') readStatus.textContent='原声已暂停';
+      else if(readState==='audio-ended') readStatus.textContent='原声朗读完毕';
+      else if(readState==='sys-playing') readStatus.textContent='系统语音 · 跟随手机设置';
+      else if(readState==='sys-paused') readStatus.textContent='系统语音已暂停';
+      else if(readState==='sys-done') readStatus.textContent='系统朗读完毕';
+      else if(readState==='unsupported') readStatus.textContent='当前浏览器不支持系统朗读';
+      else if(readState==='error') readStatus.textContent='朗读失败，请检查网络或系统语音';
+      else readStatus.textContent='点击播放，听当前章';
+    }
+    if(readNote){
+      var noteText='';
+      if(readState==='unsupported') noteText='请改用 Chrome 或 Edge 打开本应用';
+      else if(readState==='error') noteText='原声需要联网；系统语音需开启手机中文语音';
+      else if(isSysState()) noteText=readNotice || '系统语音 · 声音跟随手机设置';
+      readNote.textContent=noteText;
+      readNote.hidden=!noteText;
+    }
+    paintProgress();
+  }
+  if(readAudio){
+    readAudio.addEventListener('loadedmetadata', function(){
+      if(readEngine !== 'audio') return;
+      applyRate();
+      paintRead();
+    });
+    readAudio.addEventListener('playing', function(){
+      if(readEngine !== 'audio' || readState === 'idle') return;
+      applyRate();
+      if(readState !== 'audio-playing'){ readState = 'audio-playing'; paintRead(); }
+    });
+    readAudio.addEventListener('pause', function(){
+      if(readEngine !== 'audio' || readState !== 'audio-playing') return;
+      if(readAudio.ended) return;
+      readState = 'audio-paused';
+      paintRead();
+    });
+    readAudio.addEventListener('ended', function(){
+      if(readEngine !== 'audio' || readState === 'idle') return;
+      readState = 'audio-ended';
+      paintRead();
+    });
+    readAudio.addEventListener('timeupdate', function(){
+      if(readEngine !== 'audio' || !readAudio || !isFinite(readAudio.duration)) return;
+      paintProgress();
+    });
+    readAudio.addEventListener('durationchange', function(){
+      if(readEngine !== 'audio' || !readAudio || !isFinite(readAudio.duration)) return;
+      paintProgress();
+    });
+    readAudio.addEventListener('error', function(){
+      if(readEngine !== 'audio') return;
+      if(readState === 'loading' || readState === 'audio-playing' || readState === 'audio-paused'){
+        handleAudioFailure();
+      }
+    });
+  }
+  function speakChunk(){
+    if(readEngine !== 'sys' || readState !== 'sys-playing' || !synth) return;
+    if(readIndex >= readChunks.length){ readState = 'sys-done'; paintRead(); return; }
+    var gen = readGen;
+    var u = new SpeechSynthesisUtterance(readChunks[readIndex]);
+    u.lang = 'zh-CN';
+    u.rate = Math.min(2, 0.95 * readRate());
+    u.onend = function(){
+      if(gen !== readGen || readEngine !== 'sys' || readState !== 'sys-playing') return;
+      readCurrent = null;
+      readIndex++;
+      speakChunk();
+    };
+    u.onerror = function(ev){
+      if(gen !== readGen || readEngine !== 'sys' || readState !== 'sys-playing') return;
+      readCurrent = null;
+      var code = ev && ev.error ? ev.error : '';
+      if(code === 'interrupted' || code === 'canceled') return;
+      readState = 'error';
+      paintRead();
+      try{ synth.cancel(); }catch(e){}
+    };
+    readCurrent = u;
+    try{ synth.speak(u); }
+    catch(e){ readCurrent = null; readState = 'error'; paintRead(); }
+  }
+  function resetAudio(){
+    if(!readAudio) return;
+    try{ readAudio.pause(); }catch(e){}
+    try{ readAudio.removeAttribute('src'); readAudio.load(); }catch(e){}
+  }
+  function handleAudioFailure(){
+    if(readEngine !== 'audio') return;
+    var cid = readChapterId, title = readChapterTitle;
+    audioFailed[cid] = 1;
+    readEngine = null;
+    readState = 'idle';
+    resetAudio();
+    var chapter = (cid && document.getElementById(cid)) || chapterAtViewport();
+    startSystemFor(chapter, title, true);
+  }
+  function startAudioFor(chapter, title){
+    if(!readAudio || !/^ch\d+$/.test(chapter.id)){ startSystemFor(chapter, title, true); return; }
+    var n = chapter.id.replace(/^ch/, '');
+    readGen++;
+    readCurrent = null;
+    if(synth && (synth.speaking || synth.pending)){ try{ synth.cancel(); }catch(e){} }
+    readEngine = 'audio';
+    readChapterId = chapter.id;
+    readChapterTitle = title;
+    readNotice = '';
+    readState = 'loading';
+    if(readAudio){ try{ readAudio.pause(); }catch(e){} }
+    readAudio.src = AUDIO_BASE + 'ch' + n + '.m4a' + (audioVersion ? '?v=' + encodeURIComponent(audioVersion) : '');
+    applyRate();
+    paintRead();
+    var p = null;
+    try{ p = readAudio.play(); }
+    catch(e){ handleAudioFailure(); return; }
+    if(p && p.catch){
+      p.catch(function(err){
+        if(readEngine !== 'audio' || readState === 'idle' || readState === 'audio-ended') return;
+        if(err && err.name === 'AbortError') return;
+        handleAudioFailure();
+      });
+    }
+  }
+  function startSystemFor(chapter, title, fallback){
+    if(!chapter){ readState = 'error'; paintRead(); return; }
+    if(!ttsSupported){ readState = 'unsupported'; paintRead(); return; }
+    var data = chapterSpeech(chapter);
+    if(!data.chunks.length){ readState = 'error'; paintRead(); return; }
+    readGen++;
+    readCurrent = null;
+    if(synth && (synth.speaking || synth.pending)){ try{ synth.cancel(); }catch(e){} }
+    if(readEngine === 'audio') resetAudio();
+    readEngine = 'sys';
+    readChapterId = chapter.id;
+    readChapterTitle = title || data.title;
+    readNotice = fallback ? '原声加载失败或暂时无网络，已改用系统语音' : '';
+    readChunks = data.chunks;
+    readIndex = 0;
+    readState = 'sys-playing';
+    paintRead();
+    speakChunk();
+  }
+  function startReading(){
+    var chapter = chapterAtViewport();
+    if(!chapter){ readState = 'error'; paintRead(); return; }
+    readGen++;
+    readCurrent = null;
+    if(synth && (synth.speaking || synth.pending)){ try{ synth.cancel(); }catch(e){} }
+    readEngine = null;
+    readState = 'idle';
+    readNotice = '';
+    if(readAudio){ try{ readAudio.pause(); }catch(e){} }
+    var title = chapterTitleOf(chapter);
+    var online = (typeof navigator.onLine !== 'boolean') || navigator.onLine;
+    var hasAudio = hasAudioChapter(chapter.id);
+    if(hasAudio && online){
+      startAudioFor(chapter, title);
+    } else if(ttsSupported){
+      startSystemFor(chapter, title, hasAudio && !online);
+    } else {
+      readState = 'unsupported';
+      paintRead();
+    }
+  }
+  function pauseReading(){
+    if(readState === 'audio-playing'){
+      readState = 'audio-paused';
+      paintRead();
+      try{ readAudio.pause(); }catch(e){}
+    } else if(readState === 'sys-playing'){
+      readGen++;
+      readState = 'sys-paused';
+      readCurrent = null;
+      try{ synth.cancel(); }catch(e){}
+      paintRead();
+    }
+  }
+  function resumeReading(){
+    if(readState === 'audio-paused' && readAudio){
+      readState = 'audio-playing';
+      paintRead();
+      var p = null;
+      try{ p = readAudio.play(); }
+      catch(e){ handleAudioFailure(); return; }
+      if(p && p.catch){
+        p.catch(function(err){
+          if(readEngine !== 'audio' || readState !== 'audio-playing') return;
+          if(err && err.name === 'AbortError') return;
+          handleAudioFailure();
+        });
+      }
+    } else if(readState === 'sys-paused'){
+      readGen++;
+      readState = 'sys-playing';
+      paintRead();
+      speakChunk();
+    }
+  }
+  function stopReading(){
+    readGen++;
+    readCurrent = null;
+    if(synth && (synth.speaking || synth.pending)){ try{ synth.cancel(); }catch(e){} }
+    readEngine = null;
+    readState = 'idle';
+    readNotice = '';
+    readChunks = [];
+    readIndex = 0;
+    readChapterId = '';
+    readChapterTitle = '';
+    resetAudio();
+    paintRead();
+  }
+  function seekBy(delta){
+    if(readEngine !== 'audio' || !readAudio || !isFinite(readAudio.duration) || !readAudio.duration) return;
+    var next=Math.max(0, Math.min(readAudio.duration - 0.05, (Number(readAudio.currentTime) || 0) + delta));
+    try{ readAudio.currentTime=next; }catch(e){}
+    if(readState==='audio-ended' && delta < 0) readState='audio-paused';
+    paintProgress();
+    paintRead();
+  }
+  function cycleRate(){
+    readRateIdx=(readRateIdx+1) % readRates.length;
+    applyRate();
+    try{ localStorage.setItem('xzl-read-rate', String(readRate())); }catch(e){}
+  }
+  function goChapterBy(dir){
+    var target=adjacentChapter(dir);
+    if(!target) return;
+    stopReading();
+    ignoreScrollUntil=Date.now()+900;
+    try{ target.scrollIntoView({block:'start'}); }catch(e){ try{ target.scrollIntoView(); }catch(_e){} }
+    try{ if(history.replaceState) history.replaceState(null,'','#'+target.id); else location.hash=target.id; }catch(e){}
+    setTimeout(function(){
+      if(dock.classList.contains('show') && activePane==='read') startReading();
+    }, 70);
+  }
+  if(readProgress){
+    readProgress.addEventListener('input', function(e){
+      e.stopPropagation();
+      if(readEngine !== 'audio' || !readAudio || !isFinite(readAudio.duration)) return;
+      readAudio.currentTime = Math.max(0, Math.min(readAudio.duration, Number(readProgress.value) || 0));
+      paintProgress();
+    });
+  }
+  if(readToggle){
+    readToggle.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(readState === 'audio-playing' || readState === 'sys-playing') pauseReading();
+      else if(readState === 'audio-paused' || readState === 'sys-paused') resumeReading();
+      else if(readState !== 'loading' && readState !== 'unsupported') startReading();
+    });
+  }
+  if(readBack15) readBack15.addEventListener('click', function(e){ e.stopPropagation(); seekBy(-15); });
+  if(readFwd15) readFwd15.addEventListener('click', function(e){ e.stopPropagation(); seekBy(15); });
+  if(readSpeed) readSpeed.addEventListener('click', function(e){ e.stopPropagation(); cycleRate(); });
+  if(readPrev) readPrev.addEventListener('click', function(e){ e.stopPropagation(); goChapterBy(-1); });
+  if(readNext) readNext.addEventListener('click', function(e){ e.stopPropagation(); goChapterBy(1); });
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('#sideNav a, #mobileToc a, #dockTocList a')){
+      if(readEngine || isActiveRead()) stopReading();
+    }
+  }, true);
+  window.addEventListener('pagehide', function(){
+    readGen++;
+    readCurrent = null;
+    readEngine = null;
+    if(synth){ try{ synth.cancel(); }catch(e){} }
+    if(readAudio){ try{ readAudio.pause(); }catch(e){} }
+  });
+  applyRate();
+  paintRead();
+
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!dock.classList.contains('show')) showDock();
+      var name = tab.dataset.pane;
+      if(name === 'read'){
+        var open = activePane === 'read' && panel.classList.contains('show');
+        if(!open){
+          activePane = 'read';
+          panes.forEach(function(p){ p.classList.toggle('active', p.dataset.pane === 'read'); });
+          panel.classList.add('show','read-mode');
+          paintTabs();
+          if(readState === 'idle' || readState === 'audio-ended' || readState === 'sys-done' || readState === 'error') startReading();
+          return;
+        }
+        if(readState === 'audio-playing' || readState === 'sys-playing') pauseReading();
+        else if(readState === 'audio-paused' || readState === 'sys-paused') resumeReading();
+        else if(readState !== 'loading' && readState !== 'unsupported') startReading();
+        return;
+      }
+      openPane(name);
+    });
+  });
+  var ignoreScrollUntil=0;
+  panel.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(e.target && e.target.closest && e.target.closest('.fs-opt')) ignoreScrollUntil=Date.now()+450;
+  });
+  if(tocList){
+    tocList.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('a')) setTimeout(hideDock,0);
+    });
+  }
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented) return;
+    var t=e.target;
+    if(t && t.closest && t.closest('.reader-dock, a, button, input, textarea, select, label, .sidebar, .note')) return;
+    if(hasSelection()) return;
+    toggleDock();
+  });
+  var lastY=window.scrollY||0, ticking=false;
+  window.addEventListener('scroll', function(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){
+      ticking=false;
+      var y=window.scrollY||0;
+      if(Date.now()<ignoreScrollUntil){ lastY=y; return; }
+      if(Math.abs(y-lastY)>8){
+        lastY=y;
+        if(dock.classList.contains('show')) hideDock();
+      } else { lastY=y; }
+    });
+  }, {passive:true});
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideDock(); });
+  dock.setAttribute('aria-hidden','true');
+})();
+</script>
+
+<script>
+/* ===== PWA 注册（离线缓存 / 可安装 / 自动更新） ===== */
+(function(){
+  if('serviceWorker' in navigator){
+    var hadController=!!navigator.serviceWorker.controller, reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(!hadController || reloaded) return;
+      reloaded=true;
+      window.location.reload();
+    });
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js', {scope: './'}).then(function(reg){
+        reg.update().catch(function(){});
+        setInterval(function(){ reg.update().catch(function(){}); }, 60*60*1000);
+      }).catch(function(){});
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState==='visible' && navigator.serviceWorker.controller){
+        navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) reg.update().catch(function(){}); }).catch(function(){});
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
