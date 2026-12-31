@@ -1199,10 +1199,11 @@ html.theme-green header.book{background:linear-gradient(160deg,#26352B,#152018);
   var toggle=document.getElementById('sideToggle'), fab=document.getElementById('fab');
   function isMobile(){return mq.matches;}
   var navLinks=document.querySelectorAll('.side-nav a, .mobile-toc a');
+  if(!isMobile()){ body.classList.add('nav-collapsed'); }
   toggle.addEventListener('click',function(){ if(isMobile()){body.classList.remove('nav-open');} else {body.classList.toggle('nav-collapsed');} });
   fab.addEventListener('click',function(){ if(isMobile()){body.classList.toggle('nav-open');} else {body.classList.remove('nav-collapsed');} });
   navLinks.forEach(function(a){ a.addEventListener('click',function(){ if(isMobile()) body.classList.remove('nav-open'); }); });
-  mq.addEventListener('change',function(){ body.classList.remove('nav-collapsed'); try{ loadFs(); }catch(e){ fsIdx=1; } applyFs(); });
+  mq.addEventListener('change',function(){ body.classList.toggle('nav-collapsed', !mq.matches); try{ loadFs(); }catch(e){ fsIdx=1; } applyFs(); });
   var volTog=document.getElementById('volTog'), sideNav=document.getElementById('sideNav');
   if(volTog&&sideNav){ volTog.addEventListener('click',function(){
     var c=sideNav.classList.toggle('chapters-collapsed');
