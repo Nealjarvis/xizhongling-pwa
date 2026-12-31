@@ -1,5 +1,5 @@
-/* 《隙中灵》PWA Service Worker · 1.12.31.01 */
-const VERSION = '1.12.31.01';
+/* 《隙中灵》PWA Service Worker · 1.12.31.02 */
+const VERSION = '1.12.31.02';
 const CACHE = 'xzl-pwa-' + VERSION;
 const BASE = new URL('./', self.location.href).pathname;
 const PRECACHE = [
